@@ -5,7 +5,7 @@ Este repositório contém o código-fonte e a documentação do Projeto Integrad
 
 ---
 
-## 🎯 O Problema (Assimetria de Informação)
+## 🎯 O Problema
 Atualmente, o candidato do vestibular da Fatec enfrenta grande dificuldade para entender suas chances reais de aprovação. Os dados históricos de classificação e demanda ficam dispersos em arquivos PDF não estruturados. Essa fragmentação gera insegurança e impede que o aluno tome uma decisão estratégica sobre qual curso, unidade ou período (Manhã, Tarde ou Noite) escolher de forma embasada.
 
 ---
@@ -30,7 +30,7 @@ O projeto foi estruturado utilizando as seguintes tecnologias:
 
 ## 📂 Estrutura de Pastas
 * `/scripts` - Scripts em Python para Web Scraping, limpeza e padronização dos dados (ETL).
-* `/data` - Armazenamento do banco de dados SQLite (`.sqlite3`) contendo o histórico consolidado.
+* `/data` - Armazenamento do banco de dados SQLite contendo o histórico consolidado.
 * `/web` - Arquivos da interface de usuário e conexão com o Back-end.
 
 ---
