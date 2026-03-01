@@ -38,8 +38,8 @@ O projeto foi estruturado utilizando as seguintes tecnologias:
 ## 👥 Papéis e Responsabilidades da Equipe
 * **Banco de Dados & Back-end:** Andressa Bortolace e Patrick Gomes
 * **Extração de Dados (ETL):** Patrick Gomes e Andressa Bortolace
-* **Front-end e QA:** Rodrigo Kojima e Patrick Gomes
+* **Front-end e QA:** Rodrigo Kojima, Patrick Gomes e Andressa Bortolace
 * **Documentação e Pesquisa:** Mariana Fraga, Nathallya Ribeiro e João Matos
-* **Audiovisual:** Leandro Matias e João Matos
+* **Audiovisual:** Leandro Matias, João Matos e Mayra Alencar
 
 ---
