@@ -17,6 +17,11 @@ on:
 jobs:
   build-and-test:
     runs-on: ubuntu-latest
+    env:
+      DJANGO_SETTINGS_MODULE: config.settings.development
+      SECRET_KEY: django-insecure-chave-so-para-ci
+      DEBUG: "True"
+      ALLOWED_HOSTS: "localhost"
 
     steps:
       - name: Checkout code
