@@ -1,6 +1,6 @@
 # Arquitetura do Banco de Dados
 
-Este documento descreve as tabelas (entidades) construídas com o ORM do Django no app `core` e seus relacionamentos para gerenciar os dados do Vestibular das Fatecs. A normalização foi pensada para extrair entidades independentes e cruzar os seus dados em métricas periódicas.
+Este documento descreve as tabelas (entidades) construídas com o ORM do Django no app `core` e seus relacionamentos para gerenciar os dados do Vestibular das Fatecs. A normalização foi pensada para extrair entidades **independentes** e cruzar os seus dados em **métricas periódicas**.
 
 ## Diagrama Entidade-Relacionamento (ER)
 
