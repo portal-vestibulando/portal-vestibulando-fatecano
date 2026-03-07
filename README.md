@@ -45,3 +45,9 @@ O projeto foi estruturado utilizando as seguintes tecnologias:
 ---
 ## 🔥 Executando o projeto localmente
 [Docs/setup.md](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/blob/main/docs/setup.md)
+
+## ✍️ Boas praticas
+Commits pequenos e objetivos
+https://www.conventionalcommits.org/en/v1.0.0/ para descrição de commits
+PullRequests se necessitar de revisão do time
+Issues para criação dos cards
