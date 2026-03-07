@@ -18,3 +18,5 @@ db.sqlite3
 # Dados consumidos e gerados por scripts
 data/classificados_pdf/
 data/output_classificados/
+data/demanda_scraping/
+data/output_demanda/
