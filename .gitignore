@@ -1,0 +1,16 @@
+# Ambientes Virtuais
+venv/
+.venv/
+env/
+ENV/
+
+# Arquivos de cache etc
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Variaveis de Ambiente
+.env
+
+# Banco de Dados
+db.sqlite3
