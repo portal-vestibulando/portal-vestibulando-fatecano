@@ -2,6 +2,7 @@ asgiref==3.11.1
 Django==5.2.12
 gunicorn==25.1.0
 packaging==26.0
+pdfplumber==0.11.6
 python-decouple==3.8
 sqlparse==0.5.5
 typing_extensions==4.15.0

@@ -2,6 +2,11 @@ FROM python:3.12-slim
 
 WORKDIR /app
 
+# pdfplumber depende de pdfminer que depende de algumas libs do sistema
+RUN apt-get update && apt-get install -y --no-install-recommends \
+  libpoppler-cpp-dev \
+  && rm -rf /var/lib/apt/lists/*
+
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
