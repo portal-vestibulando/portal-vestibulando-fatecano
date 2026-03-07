@@ -20,3 +20,4 @@ data/classificados_pdf/
 data/output_classificados/
 data/demanda_scraping/
 data/output_demanda/
+data/core_dump.json

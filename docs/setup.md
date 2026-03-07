@@ -26,7 +26,13 @@ source venv/bin/activate
 # 2. Instalar dependências
 pip install -r requirements.txt
 
-# 3. Iniciar o servidor
+# 3. Configurar Banco de Dados
+python manage.py migrate
+
+# 4. Carregar os dados a partir do dump predefinido (Rápido)
+python manage.py loaddata data/core_dump.json
+
+# 5. Iniciar o servidor
 python manage.py runserver
 ```
 
@@ -46,7 +52,13 @@ venv\Scripts\activate
 # 2. Instalar dependências
 pip install -r requirements.txt
 
-# 3. Iniciar o servidor
+# 3. Configurar Banco de Dados
+python manage.py migrate
+
+# 4. Carregar os dados a partir do dump predefinido (Rápido)
+python manage.py loaddata data/core_dump.json
+
+# 5. Iniciar o servidor
 python manage.py runserver
 ```
 
@@ -110,3 +122,32 @@ docker compose down
 | `SECRET_KEY` | Chave secreta do Django | `django-insecure-xxx...` |
 | `DEBUG` | Modo de depuração | `True` ou `False` |
 | `ALLOWED_HOSTS` | Hosts permitidos | `localhost,127.0.0.1` |
+
+---
+
+## 🗄️ Manipulação do Banco de Dados
+
+Caso precise reconstruir ou realizar manutenção no banco de dados SQLite (`db.sqlite3`):
+
+### Gerar um novo Dump (Exportar os dados atuais)
+Se você adicionou, alterou ou excluiu dados via Painel Admin e quer criar um novo arquivo de dump:
+```bash
+python manage.py dumpdata core --indent 2 > data/core_dump.json
+```
+
+### Dropar (Apagar) o Banco de Dados Atual
+Se algo deu errado e você precisa limpar todo o banco para recomeçar do zero.
+No Linux/macOS:
+```bash
+rm db.sqlite3
+```
+No Windows:
+```bash
+del db.sqlite3
+```
+
+### Popular a base lendo todos os arquivos CSV nativos (Demorado)
+Em vez de usar `loaddata data/core_dump.json`, que é um atalho para a base já trabalhada, você pode invocar o script criado para ler, parsear os CSVs e popular todas as informações, tabelas e relações no banco de dados:
+```bash
+python manage.py load_data --ano-classificados=2026 --semestre-classificados=1
+```
