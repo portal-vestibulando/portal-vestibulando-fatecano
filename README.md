@@ -43,3 +43,5 @@ O projeto foi estruturado utilizando as seguintes tecnologias:
 * **Audiovisual:** Leandro Matias, João Matos e Mayra Alencar
 
 ---
+## 🔥 Executando o projeto localmente
+[Docs/setup.md](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/blob/main/docs/setup.md)
