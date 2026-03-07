@@ -5,58 +5,127 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='Curso',
+            name="Curso",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('nome', models.CharField(max_length=255, unique=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("nome", models.CharField(max_length=255, unique=True)),
             ],
         ),
         migrations.CreateModel(
-            name='Fatec',
+            name="Fatec",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('nome', models.CharField(max_length=255, unique=True)),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("nome", models.CharField(max_length=255, unique=True)),
             ],
         ),
         migrations.CreateModel(
-            name='NotaCorte',
+            name="NotaCorte",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('ano', models.IntegerField()),
-                ('semestre', models.IntegerField()),
-                ('periodo', models.CharField(max_length=50)),
-                ('posicao', models.IntegerField(help_text='Posição do classificado')),
-                ('nota', models.FloatField()),
-                ('codigo_curso', models.CharField(blank=True, max_length=50, null=True)),
-                ('acoes_afirmativas', models.BooleanField(default=False, help_text='Afrodescendente')),
-                ('escola_publica', models.BooleanField(default=False, help_text='Ingressante de Escola Pública')),
-                ('curso', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='notas_de_corte', to='core.curso')),
-                ('fatec', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='notas_de_corte', to='core.fatec')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("ano", models.IntegerField()),
+                ("semestre", models.IntegerField()),
+                ("periodo", models.CharField(max_length=50)),
+                ("posicao", models.IntegerField(help_text="Posição do classificado")),
+                ("nota", models.FloatField()),
+                (
+                    "codigo_curso",
+                    models.CharField(blank=True, max_length=50, null=True),
+                ),
+                (
+                    "acoes_afirmativas",
+                    models.BooleanField(default=False, help_text="Afrodescendente"),
+                ),
+                (
+                    "escola_publica",
+                    models.BooleanField(
+                        default=False, help_text="Ingressante de Escola Pública"
+                    ),
+                ),
+                (
+                    "curso",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="notas_de_corte",
+                        to="core.curso",
+                    ),
+                ),
+                (
+                    "fatec",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="notas_de_corte",
+                        to="core.fatec",
+                    ),
+                ),
             ],
         ),
         migrations.CreateModel(
-            name='Demanda',
+            name="Demanda",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('ano', models.IntegerField()),
-                ('semestre', models.IntegerField()),
-                ('periodo', models.CharField(max_length=50)),
-                ('vagas', models.IntegerField()),
-                ('inscritos', models.IntegerField()),
-                ('demanda', models.FloatField()),
-                ('curso', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='demandas', to='core.curso')),
-                ('fatec', models.ForeignKey(on_delete=django.db.models.deletion.CASCADE, related_name='demandas', to='core.fatec')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True,
+                        primary_key=True,
+                        serialize=False,
+                        verbose_name="ID",
+                    ),
+                ),
+                ("ano", models.IntegerField()),
+                ("semestre", models.IntegerField()),
+                ("periodo", models.CharField(max_length=50)),
+                ("vagas", models.IntegerField()),
+                ("inscritos", models.IntegerField()),
+                ("demanda", models.FloatField()),
+                (
+                    "curso",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="demandas",
+                        to="core.curso",
+                    ),
+                ),
+                (
+                    "fatec",
+                    models.ForeignKey(
+                        on_delete=django.db.models.deletion.CASCADE,
+                        related_name="demandas",
+                        to="core.fatec",
+                    ),
+                ),
             ],
             options={
-                'unique_together': {('fatec', 'curso', 'ano', 'semestre', 'periodo')},
+                "unique_together": {("fatec", "curso", "ano", "semestre", "periodo")},
             },
         ),
     ]

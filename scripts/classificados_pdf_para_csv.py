@@ -21,14 +21,14 @@ COURSE_PARTS_RE = re.compile(r"^(\d+)\s+(.+?)\s+Per[ií]odo:\s*(.+)$", re.IGNORE
 
 # Regex de linha aprimorada: Captura posição, nome (flexível), inscrição, afirmativas, escola, nota e situação
 LINE_RE = re.compile(
-    r"(\d+)\s+"              # Posição
-    r"(.+?)\s+"             # Nome (captura o que estiver entre posição e inscrição)
-    r"(\d{2}\.\d{5}-\d)\s+" # Inscrição
-    r"(SIM|NÃO)\s+"         # Afirmativas
-    r"(SIM|NÃO)\s+"         # Escola Pública
-    r"([\d,.]+)\s+"         # Nota
-    r"(Classificado|Suplente)", # Situação
-    re.IGNORECASE
+    r"(\d+)\s+"  # Posição
+    r"(.+?)\s+"  # Nome (captura o que estiver entre posição e inscrição)
+    r"(\d{2}\.\d{5}-\d)\s+"  # Inscrição
+    r"(SIM|NÃO)\s+"  # Afirmativas
+    r"(SIM|NÃO)\s+"  # Escola Pública
+    r"([\d,.]+)\s+"  # Nota
+    r"(Classificado|Suplente)",  # Situação
+    re.IGNORECASE,
 )
 
 CSV_FIELDNAMES = [
@@ -41,6 +41,7 @@ CSV_FIELDNAMES = [
     "escola publica",
 ]
 
+
 def normalizar_texto_pdf(texto: str) -> str:
     """Corrige textos com espaços entre letras como 'S O L D A G E M'."""
     if not texto:
@@ -51,7 +52,8 @@ def normalizar_texto_pdf(texto: str) -> str:
     if len(texto) > 3 and len(letras_sem_espaco) < len(texto) / 1.5:
         # Se for um nome de curso separado por espaços, reconstrói
         return letras_sem_espaco
-    return re.sub(r'\s+', ' ', texto).strip()
+    return re.sub(r"\s+", " ", texto).strip()
+
 
 def _parse_curso(curso_raw: str) -> tuple[str, str, str]:
     match = COURSE_PARTS_RE.match(curso_raw)
@@ -61,6 +63,7 @@ def _parse_curso(curso_raw: str) -> tuple[str, str, str]:
         periodo = match.group(3).strip()
         return codigo, nome, periodo
     return "", normalizar_texto_pdf(curso_raw), ""
+
 
 def _extrair_linhas(pdf_path: Path) -> list[dict]:
     rows = []
@@ -86,24 +89,29 @@ def _extrair_linhas(pdf_path: Path) -> list[dict]:
                 # Busca candidatos na linha (usando search para ignorar lixo no início)
                 line_match = LINE_RE.search(line)
                 if line_match:
-                    posicao, _nome, _inscricao, afirmativas, escola, nota, situacao = line_match.groups()
+                    posicao, _nome, _inscricao, afirmativas, escola, nota, situacao = (
+                        line_match.groups()
+                    )
 
                     # Filtra apenas classificados
                     if situacao.lower() != "classificado":
                         continue
 
                     codigo, nome_curso, periodo = _parse_curso(current_course_raw)
-                    rows.append({
-                        "codigo_curso": codigo,
-                        "curso": nome_curso,
-                        "periodo": periodo,
-                        "posição": posicao,
-                        "nota": nota,
-                        "ações afirmativas": afirmativas,
-                        "escola publica": escola,
-                    })
+                    rows.append(
+                        {
+                            "codigo_curso": codigo,
+                            "curso": nome_curso,
+                            "periodo": periodo,
+                            "posição": posicao,
+                            "nota": nota,
+                            "ações afirmativas": afirmativas,
+                            "escola publica": escola,
+                        }
+                    )
 
     return rows
+
 
 def _salvar_csv(rows: list[dict], csv_path: Path) -> None:
     # Garante que as linhas sejam salvas com quebras de linha corretas
@@ -111,6 +119,7 @@ def _salvar_csv(rows: list[dict], csv_path: Path) -> None:
         writer = csv.DictWriter(f, fieldnames=CSV_FIELDNAMES)
         writer.writeheader()
         writer.writerows(rows)
+
 
 def main():
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
@@ -145,14 +154,16 @@ def main():
 
     print(f"\n{sucesso} convertido(s), {falha} erro(s).")
 
+
 def pdf_para_csv(pdf_path: Path, output_dir: Path) -> Path:
     rows = _extrair_linhas(pdf_path)
     if not rows:
         raise ValueError("Nenhum candidato encontrado.")
-    
+
     csv_path = output_dir / pdf_path.with_suffix(".csv").name
     _salvar_csv(rows, csv_path)
     return csv_path
+
 
 if __name__ == "__main__":
     main()

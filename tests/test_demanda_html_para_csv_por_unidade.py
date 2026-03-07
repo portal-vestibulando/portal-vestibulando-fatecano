@@ -3,6 +3,7 @@ import pytest
 from pathlib import Path
 
 import sys
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from demanda_html_para_csv_por_unidade import (
@@ -48,10 +49,11 @@ HTML_EXEMPLO = """
 # Testes Unitários
 # ---------------------------------------------------------------------------
 
+
 class TestNormalizeUnidade:
     def test_limpeza_basica(self):
         assert normalize_unidade("Fatec de Americana.html") == "AMERICANA"
-    
+
     def test_entidades_html(self):
         assert normalize_unidade("S&#227;o Paulo.html") == "SAO PAULO"
 
@@ -66,26 +68,35 @@ class TestNormalizeUnidade:
         assert normalize_unidade("Baixada Santista") == "SANTOS"
         assert normalize_unidade("Rubens Lara") == "SANTOS"
 
+
 class TestNormalizePeriodo:
-    @pytest.mark.parametrize("entrada,esperado", [
-        ("MANHÃ", "Manhã"),
-        ("MATUTINO", "Manhã"),
-        ("VESPERTINO", "Tarde"),
-        ("NOTURNO", "Noite"),
-        ("EAD", "EAD"),
-        ("MANHÃ/TARDE/NOITE", "Integral"),
-        ("MATUTINO E NOTURNO", "Matutino/Noturno"),
-    ])
+    @pytest.mark.parametrize(
+        "entrada,esperado",
+        [
+            ("MANHÃ", "Manhã"),
+            ("MATUTINO", "Manhã"),
+            ("VESPERTINO", "Tarde"),
+            ("NOTURNO", "Noite"),
+            ("EAD", "EAD"),
+            ("MANHÃ/TARDE/NOITE", "Integral"),
+            ("MATUTINO E NOTURNO", "Matutino/Noturno"),
+        ],
+    )
     def test_periodos_comuns(self, entrada, esperado):
         assert normalize_periodo(entrada) == esperado
 
+
 class TestNormalizeTitle:
     def test_caps_lock_para_title(self):
-        assert normalize_title("ANÁLISE E DESENVOLVIMENTO DE SISTEMAS") == "Análise e Desenvolvimento de Sistemas"
-    
+        assert (
+            normalize_title("ANÁLISE E DESENVOLVIMENTO DE SISTEMAS")
+            == "Análise e Desenvolvimento de Sistemas"
+        )
+
     def test_preservar_siglas(self):
         assert normalize_title("ADS") == "ADS"
         assert normalize_title("GESTÃO DE TI") == "Gestão de TI"
+
 
 class TestParseHtmlRows:
     def test_extrai_dados_corretamente(self):
@@ -95,9 +106,11 @@ class TestParseHtmlRows:
         assert rows[0]["inscritos"] == "500"
         assert rows[1]["curso"] == "Gestão Comercial"
 
+
 # ---------------------------------------------------------------------------
 # Teste de Integração
 # ---------------------------------------------------------------------------
+
 
 class TestProcessarDemanda:
     def test_fluxo_completo(self, tmp_path):
@@ -105,22 +118,22 @@ class TestProcessarDemanda:
         html_dir = tmp_path / "demanda_scraping"
         sem_dir = html_dir / "20242"
         sem_dir.mkdir(parents=True)
-        
+
         html_file = sem_dir / "Americana.html"
         html_file.write_text(HTML_EXEMPLO, encoding="utf-8")
-        
+
         output_dir = tmp_path / "output_demanda"
-        
+
         processar_demanda(html_dir, output_dir)
-        
+
         # Verifica se o CSV foi criado
         csv_path = output_dir / "AMERICANA.csv"
         assert csv_path.exists()
-        
+
         with open(csv_path, encoding="utf-8") as f:
             reader = csv.DictReader(f)
             rows = list(reader)
-            
+
         assert len(rows) == 2
         assert rows[0]["ano"] == "2024"
         assert rows[0]["semestre"] == "2"
@@ -129,24 +142,24 @@ class TestProcessarDemanda:
 
     def test_agrupamento_multiplos_semestres(self, tmp_path):
         html_dir = tmp_path / "demanda_scraping"
-        
+
         # Semestre 20241
         s1 = html_dir / "20241"
         s1.mkdir(parents=True)
         (s1 / "Americana.html").write_text(HTML_EXEMPLO, encoding="utf-8")
-        
+
         # Semestre 20242
         s2 = html_dir / "20242"
         s2.mkdir(parents=True)
         (s2 / "Americana.html").write_text(HTML_EXEMPLO, encoding="utf-8")
-        
+
         output_dir = tmp_path / "output_demanda"
         processar_demanda(html_dir, output_dir)
-        
+
         csv_path = output_dir / "AMERICANA.csv"
         with open(csv_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
-        
+
         # 2 cursos por semestre * 2 semestres = 4 linhas
         assert len(rows) == 4
         # Verifica ordenação (20241 deve vir antes de 20242)

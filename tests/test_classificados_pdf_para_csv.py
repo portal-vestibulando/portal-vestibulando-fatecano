@@ -12,6 +12,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 import sys
+
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from classificados_pdf_para_csv import (
@@ -26,6 +27,7 @@ from classificados_pdf_para_csv import (
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _mock_pdf(pages_text: list[str]):
     """Retorna um mock de pdfplumber.open() com páginas de texto definidas."""
@@ -75,6 +77,7 @@ Curso: 1999 ANÁLISE E DESENVOLVIMENTO DE SISTEMAS Período: Noite
 # normalizar_texto_pdf
 # ---------------------------------------------------------------------------
 
+
 class TestNormalizarTextoPdf:
     def test_letras_espacadas(self):
         # Alta densidade de espaços → remove todos
@@ -101,6 +104,7 @@ class TestNormalizarTextoPdf:
 # ---------------------------------------------------------------------------
 # _parse_curso
 # ---------------------------------------------------------------------------
+
 
 class TestParseCurso:
     def test_formato_completo(self):
@@ -142,12 +146,16 @@ class TestParseCurso:
 # _extrair_linhas (mockando pdfplumber)
 # ---------------------------------------------------------------------------
 
+
 class TestExtrairLinhas:
     def test_extrai_apenas_classificados(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_EXEMPLO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_EXEMPLO]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         # posição 4 é Suplente e não deve aparecer
@@ -159,7 +167,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_EXEMPLO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_EXEMPLO]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         primeiro = rows[0]
@@ -175,7 +186,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_CURSO_ESPACADO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_CURSO_ESPACADO]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         assert rows[0]["curso"] == "SOLDAGEM"
@@ -184,7 +198,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_MULTIPLOS_CURSOS])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_MULTIPLOS_CURSOS]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         cursos = [r["curso"] for r in rows]
@@ -195,7 +212,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf(["", PAGINA_EXEMPLO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf(["", PAGINA_EXEMPLO]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         assert len(rows) == 3
@@ -204,7 +224,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf(["Texto sem candidatos"])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf(["Texto sem candidatos"]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         assert rows == []
@@ -214,7 +237,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_COM_LIXO_NO_INICIO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_COM_LIXO_NO_INICIO]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         assert len(rows) == 1
@@ -224,7 +250,10 @@ class TestExtrairLinhas:
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_EXEMPLO, PAGINA_CURSO_ESPACADO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_EXEMPLO, PAGINA_CURSO_ESPACADO]),
+        ):
             rows = _extrair_linhas(pdf_path)
 
         assert len(rows) == 5  # 3 da primeira página + 2 da segunda
@@ -234,18 +263,37 @@ class TestExtrairLinhas:
 # _salvar_csv
 # ---------------------------------------------------------------------------
 
+
 class TestSalvarCsv:
     def test_gera_arquivo(self, tmp_path):
         csv_path = tmp_path / "output.csv"
-        rows = [{"codigo_curso": "1999", "curso": "ADS", "periodo": "Noite",
-                 "posição": "1", "nota": "97,180", "ações afirmativas": "SIM", "escola publica": "SIM"}]
+        rows = [
+            {
+                "codigo_curso": "1999",
+                "curso": "ADS",
+                "periodo": "Noite",
+                "posição": "1",
+                "nota": "97,180",
+                "ações afirmativas": "SIM",
+                "escola publica": "SIM",
+            }
+        ]
         _salvar_csv(rows, csv_path)
         assert csv_path.exists()
 
     def test_conteudo_correto(self, tmp_path):
         csv_path = tmp_path / "output.csv"
-        rows = [{"codigo_curso": "1999", "curso": "ADS", "periodo": "Noite",
-                 "posição": "1", "nota": "97,180", "ações afirmativas": "SIM", "escola publica": "SIM"}]
+        rows = [
+            {
+                "codigo_curso": "1999",
+                "curso": "ADS",
+                "periodo": "Noite",
+                "posição": "1",
+                "nota": "97,180",
+                "ações afirmativas": "SIM",
+                "escola publica": "SIM",
+            }
+        ]
         _salvar_csv(rows, csv_path)
 
         with open(csv_path, encoding="utf-8") as f:
@@ -262,12 +310,24 @@ class TestSalvarCsv:
         with open(csv_path, encoding="utf-8") as f:
             cabecalho = f.readline().strip()
 
-        assert cabecalho == "codigo_curso,curso,periodo,posição,nota,ações afirmativas,escola publica"
+        assert (
+            cabecalho
+            == "codigo_curso,curso,periodo,posição,nota,ações afirmativas,escola publica"
+        )
 
     def test_encoding_utf8(self, tmp_path):
         csv_path = tmp_path / "output.csv"
-        rows = [{"codigo_curso": "902", "curso": "ESTRADAS", "periodo": "Noite",
-                 "posição": "1", "nota": "94,166", "ações afirmativas": "NÃO", "escola publica": "SIM"}]
+        rows = [
+            {
+                "codigo_curso": "902",
+                "curso": "ESTRADAS",
+                "periodo": "Noite",
+                "posição": "1",
+                "nota": "94,166",
+                "ações afirmativas": "NÃO",
+                "escola publica": "SIM",
+            }
+        ]
         _salvar_csv(rows, csv_path)
 
         with open(csv_path, encoding="utf-8") as f:
@@ -280,6 +340,7 @@ class TestSalvarCsv:
 # pdf_para_csv (integração)
 # ---------------------------------------------------------------------------
 
+
 class TestPdfParaCsv:
     def test_gera_csv_no_output_dir(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
@@ -287,7 +348,10 @@ class TestPdfParaCsv:
         output_dir = tmp_path / "output"
         output_dir.mkdir()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_EXEMPLO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_EXEMPLO]),
+        ):
             csv_path = pdf_para_csv(pdf_path, output_dir)
 
         assert csv_path == output_dir / "lista.csv"
@@ -301,7 +365,10 @@ class TestPdfParaCsv:
         pdf_path = tmp_path / "vazio.pdf"
         pdf_path.touch()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf(["sem candidatos"])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf(["sem candidatos"]),
+        ):
             with pytest.raises(ValueError):
                 pdf_para_csv(pdf_path, tmp_path)
 
@@ -311,7 +378,10 @@ class TestPdfParaCsv:
         output_dir = tmp_path / "output"
         output_dir.mkdir()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_EXEMPLO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_EXEMPLO]),
+        ):
             csv_path = pdf_para_csv(pdf_path, output_dir)
 
         with open(csv_path, encoding="utf-8") as f:
@@ -326,7 +396,10 @@ class TestPdfParaCsv:
         output_dir = tmp_path / "output"
         output_dir.mkdir()
 
-        with patch("classificados_pdf_para_csv.pdfplumber.open", return_value=_mock_pdf([PAGINA_EXEMPLO])):
+        with patch(
+            "classificados_pdf_para_csv.pdfplumber.open",
+            return_value=_mock_pdf([PAGINA_EXEMPLO]),
+        ):
             csv_path = pdf_para_csv(pdf_path, output_dir)
 
         assert csv_path.name == "fatec_sp.csv"
