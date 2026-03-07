@@ -7,8 +7,8 @@
 - Git
 
 ## Configuração inicial (todos os ambientes)
-
-Antes de rodar o projeto pela primeira vez, copie o arquivo de variáveis de ambiente:
+> [!IMPORTANT]
+> Antes de rodar o projeto pela primeira vez, copie o arquivo de variáveis de ambiente:
 
 ```bash
 cp .env.example .env
@@ -34,7 +34,9 @@ Acesse: http://localhost:8000
 
 ---
 
-## Com Windows(NÃO TESTEI)
+## Com Windows
+> [!CAUTION]
+> NÃO TESTEI AINDA
 
 ```bash
 # 1. Criar e ativar o ambiente virtual
@@ -83,12 +85,15 @@ docker compose up --build
 ```bash
 docker compose up
 ```
+Acesse: http://localhost:8000
 
 ### Rodar em background
 
 ```bash
 docker compose up -d
 ```
+
+Acesse: http://localhost:8000
 
 ### Derrubar os containers
 
