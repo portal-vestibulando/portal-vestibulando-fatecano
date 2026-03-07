@@ -21,9 +21,10 @@ Desenvolver um sistema web que transforma os dados brutos do vestibular em infor
 
 ## 🛠️ Tecnologias e Arquitetura
 O projeto foi estruturado utilizando as seguintes tecnologias:
-* **Extração de Dados (ETL) e Back-end:** Python
+* **Framework Web:** Django
+* **Extração de Dados (ETL):** Python
 * **Banco de Dados:** SQLite
-* **Front-end:** HTML5, CSS3 e Framework Web 
+* **Front-end:** HTML5, CSS3 
 * **Controle de Versão:** Git e GitHub
 
 ---
@@ -51,3 +52,6 @@ Commits pequenos e objetivos
 https://www.conventionalcommits.org/en/v1.0.0/ para descrição de commits
 PullRequests se necessitar de revisão do time
 Issues para criação dos cards
+
+## 🧑‍💻 
+Arquitetura do Sistema em: [Docs/architeture.md](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/blob/main/docs/architecture.md)
