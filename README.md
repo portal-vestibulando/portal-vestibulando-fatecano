@@ -53,5 +53,8 @@ https://www.conventionalcommits.org/en/v1.0.0/ para descrição de commits
 PullRequests se necessitar de revisão do time
 Issues para criação dos cards
 
-## 🧑‍💻 
+## 🧑‍💻 Documentações Tecnicas
 Arquitetura do Sistema em: [Docs/architeture.md](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/blob/main/docs/architecture.md)
+
+## 🚀 Funções Atuais
+- **Painel de Gestão (`/admin`) padrão do Django**: Interface completa para gerenciamento de todas as entidades, como: Fatecs, Cursos, Demandas e Notas de Corte

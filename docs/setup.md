@@ -40,6 +40,24 @@ Acesse: http://localhost:8000
 
 ---
 
+## Acessando o Sistema
+
+Após iniciar o servidor, a página inicial redirecionará você para o painel de admin:
+
+| Rota | Descrição |
+|---|---|
+| http://localhost:8000/admin | Painel de Admin do Djagno para gerenciar registros do banco de dados. |
+
+### Configurando o Acesso ao Admin
+Para acessar o painel admin (`/admin`), você precisa criar um usuário mestre (superuser):
+
+```bash
+python manage.py createsuperuser
+```
+Siga as instruções no terminal para definir nome de usuário, e-mail e senha.
+
+---
+
 ## Com Windows
 > [!CAUTION]
 > NÃO TESTEI AINDA
