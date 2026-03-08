@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Validação de Dados Fatec</title>
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 30px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background-color: #f4f4f4; }
+        .course-header { background-color: #e9ecef; font-weight: bold; font-size: 1.1em; }
+        .section-title { margin-top: 40px; border-bottom: 2px solid #333; padding-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <h1>Validação de Dados por Unidade</h1>
+    
+    <form method="get">
+        <label for="fatec_id">Selecione a Fatec:</label>
+        <select name="fatec_id" id="fatec_id" onchange="this.form.submit()">
+            <option value="">-- Selecione --</option>
+            {% for fatec in fatecs %}
+                <option value="{{ fatec.id }}" {% if selected_fatec.id == fatec.id %}selected{% endif %}>
+                    {{ fatec.nome }}
+                </option>
+            {% endfor %}
+        </select>
+    </form>
+
+    {% if selected_fatec %}
+        <h2 class="section-title">Informações da Unidade: {{ selected_fatec.nome }}</h2>
+        <p><strong>Código Unidade:</strong> {{ selected_fatec.codigo_unidade|default:"Não informado" }}</p>
+        <p><strong>Cidade:</strong> {{ selected_fatec.cidade|default:"Não informada" }}</p>
+
+        <h3>Cursos Oferecidos</h3>
+        {% if cursos_fatec %}
+            {% for curso_fatec in cursos_fatec %}
+                <div class="course-section">
+                    <h4 class="course-header">{{ curso_fatec.curso.nome }} ({{ curso_fatec.periodo }})</h4>
+                    <p><strong>Código do Curso:</strong> {{ curso_fatec.codigo_curso|default:"Não informado" }} | <strong>Ativo:</strong> {{ curso_fatec.ativo|yesno:"Sim,Não" }}</p>
+                    
+                    <h5>Demandas Históricas</h5>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ano/Semestre</th>
+                                <th>Vagas</th>
+                                <th>Inscritos</th>
+                                <th>Demanda</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for demanda in curso_fatec.demandas.all|dictsortreversed:"ano" %}
+                                <tr>
+                                    <td>{{ demanda.ano }}/{{ demanda.semestre }}</td>
+                                    <td>{{ demanda.vagas }}</td>
+                                    <td>{{ demanda.inscritos }}</td>
+                                    <td>{{ demanda.demanda }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="4">Nenhuma demanda registrada.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+
+                    <h5>Notas de Corte / Classificados</h5>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Ano/Semestre</th>
+                                <th>Posição</th>
+                                <th>Nota</th>
+                                <th>Afro</th>
+                                <th>Escola Pública</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for nota in curso_fatec.notas_de_corte.all|dictsortreversed:"ano" %}
+                                <tr>
+                                    <td>{{ nota.ano }}/{{ nota.semestre }}</td>
+                                    <td>{{ nota.posicao }}</td>
+                                    <td>{{ nota.nota }}</td>
+                                    <td>{{ nota.afro|yesno:"Sim,Não" }}</td>
+                                    <td>{{ nota.escola_publica|yesno:"Sim,Não" }}</td>
+                                </tr>
+                            {% empty %}
+                                <tr><td colspan="5">Nenhuma nota de corte registrada.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Nenhum curso encontrado para esta unidade.</p>
+        {% endif %}
+    {% endif %}
+</body>
+</html>

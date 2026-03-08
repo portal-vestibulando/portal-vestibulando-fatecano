@@ -17,7 +17,11 @@ Including another URLconf
 
 from django.contrib import admin
 from django.urls import path
+from django.views.generic import RedirectView
+from core.views import validacao_dados
 
 urlpatterns = [
     path("admin/", admin.site.urls),
+    path("validacao/", validacao_dados, name="validacao_dados"),
+    path("", RedirectView.as_view(pattern_name="validacao_dados"), name="index"),
 ]
