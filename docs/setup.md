@@ -12,6 +12,23 @@
 - Python 3.12+
 - pip
 - Git
+- Make (opcional, mas recomendado)
+
+## Atalhos Rápidos via (Makefile)
+
+Se você estiver em um ambiente Linux ou macOS, pode usar o `Makefile` para facilitar os comandos:
+
+| Comando | Descrição |
+|---|---|
+| `make install` | Cria o ambiente virtual e instala todas as dependências. |
+| `make migrate` | Executa as migrações do banco de dados. |
+| `make import-dump` | Popula o banco com o arquivo `core_dump.json` (Recomendado). |
+| `make load-data` | Popula o banco a partir dos CSVs nativos (Normalizado). |
+| `make run` | Inicia o servidor de desenvolvimento em http://localhost:8000. |
+| `make test` | Executa os testes automatizados. |
+| `make lint` | Verifica erros de estilo no código. |
+| `make reset-db` | Apaga o banco atual e recria tudo do zero. |
+| `make createsuperuser` | Cria um usuário administrador para o `/admin`. |
 
 ## Setup inicial (todos os ambientes)
 > [!IMPORTANT]
