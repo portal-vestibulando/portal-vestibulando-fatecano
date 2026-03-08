@@ -2,7 +2,7 @@ import os
 import glob
 import csv
 from django.core.management.base import BaseCommand
-from core.models import Fatec, Curso, Demanda, NotaCorte
+from core.models import Fatec, Curso, CursoAlias, CursoFatec, Demanda, NotaCorte
 from django.conf import settings
 from core.utils import normalize_fatec_name, normalize_curso_name
 
@@ -41,6 +41,46 @@ class Command(BaseCommand):
             return int(value)
         return 0
 
+    def resolver_curso(self, nome_bruto):
+        """
+        Resolve o nome bruto para um Curso canônico.
+        Tenta pelo nome canônico, depois pelo alias.
+        Se não achar, cria novo curso e registra o nome como alias.
+        """
+        # Tenta nome canônico direto
+        curso = Curso.objects.filter(nome=nome_bruto).first()
+        if curso:
+            return curso
+
+        # Tenta pelo alias
+        alias = CursoAlias.objects.filter(nome_original=nome_bruto).first()
+        if alias:
+            return alias.curso
+
+        # Não achou — cria e já registra o próprio nome como alias
+        curso = Curso.objects.create(nome=nome_bruto)
+        CursoAlias.objects.create(curso=curso, nome_original=nome_bruto)
+        return curso
+
+    def resolver_curso_fatec(self, fatec, curso, periodo, codigo_curso=None):
+        """
+        Retorna o CursoFatec correspondente, criando se não existir.
+        Se codigo_curso vier preenchido e o registro já existir sem código, atualiza.
+        """
+        curso_fatec, created = CursoFatec.objects.get_or_create(
+            fatec=fatec,
+            curso=curso,
+            periodo=periodo,
+            defaults={"codigo_curso": codigo_curso},
+        )
+
+        # Se já existia mas sem código, e agora temos o código, atualiza
+        if not created and codigo_curso and not curso_fatec.codigo_curso:
+            curso_fatec.codigo_curso = codigo_curso
+            curso_fatec.save(update_fields=["codigo_curso"])
+
+        return curso_fatec
+
     def handle(self, *args, **options):
         base_dir = settings.BASE_DIR
         demanda_dir = base_dir / "data" / "output_demanda"
@@ -49,51 +89,48 @@ class Command(BaseCommand):
         ano_classificados = options["ano_classificados"]
         semestre_classificados = options["semestre_classificados"]
 
-        self.stdout.write(
-            self.style.NOTICE("Iniciando importação de Dados de Demanda...")
-        )
+        # ------------------------------------------------------------------ #
+        #  DEMANDA                                                             #
+        # ------------------------------------------------------------------ #
+        self.stdout.write(self.style.NOTICE("Iniciando importação de Demanda..."))
+
         demanda_files = glob.glob(str(demanda_dir / "*.csv"))
 
         for file_path in demanda_files:
             with open(file_path, "r", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    fatec_nome_raw = row["unidade_original"].strip()
-                    curso_nome_raw = row["curso"].strip()
-
-                    fatec_nome = normalize_fatec_name(fatec_nome_raw)
-                    curso_nome = normalize_curso_name(curso_nome_raw)
+                    fatec_nome = normalize_fatec_name(row["unidade_original"].strip())
+                    curso_nome = normalize_curso_name(row["curso"].strip())
+                    periodo = row.get("periodo", "").strip().title()
 
                     fatec, _ = Fatec.objects.get_or_create(nome=fatec_nome)
-                    curso, _ = Curso.objects.get_or_create(nome=curso_nome)
-
-                    ano = self.parse_int(row.get("ano"))
-                    semestre = self.parse_int(row.get("semestre"))
-                    periodo = row.get("periodo", "").strip().title()
-                    vagas = self.parse_int(row.get("vagas"))
-                    inscritos = self.parse_int(row.get("inscritos"))
-                    demanda_val = self.parse_float(row.get("demanda"))
+                    curso = self.resolver_curso(curso_nome)
+                    curso_fatec = self.resolver_curso_fatec(fatec, curso, periodo)
 
                     Demanda.objects.update_or_create(
-                        fatec=fatec,
-                        curso=curso,
-                        ano=ano,
-                        semestre=semestre,
-                        periodo=periodo,
+                        curso_fatec=curso_fatec,
+                        ano=self.parse_int(row.get("ano")),
+                        semestre=self.parse_int(row.get("semestre")),
                         defaults={
-                            "vagas": vagas,
-                            "inscritos": inscritos,
-                            "demanda": demanda_val,
+                            "vagas": self.parse_int(row.get("vagas")),
+                            "inscritos": self.parse_int(row.get("inscritos")),
+                            "demanda": self.parse_float(row.get("demanda")),
                         },
                     )
 
         self.stdout.write(self.style.SUCCESS("Importação de Demanda concluída!"))
 
+        # ------------------------------------------------------------------ #
+        #  CLASSIFICADOS                                                       #
+        # ------------------------------------------------------------------ #
         self.stdout.write(
             self.style.NOTICE(
-                f"Iniciando importação de Classificados ({ano_classificados}/{semestre_classificados})..."
+                f"Iniciando importação de Classificados "
+                f"({ano_classificados}/{semestre_classificados})..."
             )
         )
+
         classificados_files = glob.glob(str(classificados_dir / "*.csv"))
 
         for file_path in classificados_files:
@@ -114,36 +151,23 @@ class Command(BaseCommand):
                         continue
 
                     curso_nome = normalize_curso_name(curso_nome_raw)
-                    curso, _ = Curso.objects.get_or_create(nome=curso_nome)
-
                     periodo = row.get("periodo", "").strip().title()
-                    posicao = self.parse_int(row.get("posição"))
-                    nota_val = self.parse_float(row.get("nota"))
+                    codigo_curso = row.get("codigo_curso", "").strip() or None
 
-                    codigo_curso = row.get("codigo_curso", "").strip()
-
-                    acoes_afirmativas_str = (
-                        str(row.get("ações afirmativas", "")).strip().upper()
+                    curso = self.resolver_curso(curso_nome)
+                    curso_fatec = self.resolver_curso_fatec(
+                        fatec, curso, periodo, codigo_curso
                     )
-                    acoes_afirmativas = acoes_afirmativas_str == "SIM"
-
-                    escola_publica_str = (
-                        str(row.get("escola publica", "")).strip().upper()
-                    )
-                    escola_publica = escola_publica_str == "SIM"
 
                     NotaCorte.objects.update_or_create(
-                        fatec=fatec,
-                        curso=curso,
+                        curso_fatec=curso_fatec,
                         ano=ano_classificados,
                         semestre=semestre_classificados,
-                        periodo=periodo,
-                        posicao=posicao,
+                        posicao=self.parse_int(row.get("posição")),
                         defaults={
-                            "nota": nota_val,
-                            "codigo_curso": codigo_curso,
-                            "acoes_afirmativas": acoes_afirmativas,
-                            "escola_publica": escola_publica,
+                            "nota": self.parse_float(row.get("nota")),
+                            "afro": str(row.get("ações afirmativas", "")).strip().upper() == "SIM",
+                            "escola_publica": str(row.get("escola publica", "")).strip().upper() == "SIM",
                         },
                     )
 

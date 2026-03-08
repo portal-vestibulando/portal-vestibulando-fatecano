@@ -48,23 +48,12 @@ CSV_FIELDNAMES = [
 ]
 
 
-def normalizar_texto_pdf(texto: str) -> str:
-    """Corrige textos com espaços entre letras como 'S O L D A G E M'."""
-    if not texto:
-        return ""
-    # Se houver espaços entre quase todas as letras (ex: "S O L D A"), remove-os
-    # Verifica se a densidade de espaços é alta
-    letras_sem_espaco = texto.replace(" ", "")
-    if len(texto) > 3 and len(letras_sem_espaco) < len(texto) / 1.5:
-        # Se for um nome de curso separado por espaços, reconstrói
-        return letras_sem_espaco
-    return re.sub(r"\s+", " ", texto).strip()
-
-
 def _parse_curso(curso_raw: str) -> tuple[str, str, str]:
+    """Extrai código, nome (normalizado) e período de uma string de curso."""
     match = COURSE_PARTS_RE.match(curso_raw)
     if match:
         codigo = match.group(1)
+        # normalize_curso_name já trata espaços entre letras e mapeamentos
         nome = normalize_curso_name(match.group(2))
         periodo = match.group(3).strip()
         return codigo, nome, periodo

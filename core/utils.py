@@ -2,30 +2,21 @@ import re
 
 
 def normalize_fatec_name(name):
-    """
-    Normaliza o nome da Fatec para um padrão único: 'Fatec Nome da Cidade'.
-    """
     if not name:
         return ""
 
-    # 1. Limpeza básica e Maiúsculo
     name = name.upper().strip()
 
-    # 2. Remove prefixos comuns
     name = re.sub(
         r"^(FATEC\s+(DE\s+)?|FACULDADE\s+DE\s+TECNOLOGIA\s+(DE\s+)?)", "", name
     )
-
-    # 3. Remove tudo entre parênteses
     name = re.sub(r"\(.*?\)", "", name).strip()
 
-    # 4. Remove tudo após hifens ou travessões (patronos ou UF)
     if "-" in name:
         name = name.split("-")[0].strip()
-    if "–" in name:  # Travessão longo comum em PDFs
+    if "–" in name:
         name = name.split("–")[0].strip()
 
-    # 5. Mapeamento Manual para Casos Críticos e Patronos Isolados
     mapping = {
         "SÃO CAETANO": "SÃO CAETANO DO SUL",
         "SAO CAETANO": "SÃO CAETANO DO SUL",
@@ -35,7 +26,6 @@ def normalize_fatec_name(name):
         "SÃO JOSÉ RIO PRETO": "SÃO JOSÉ DO RIO PRETO",
         "SUMARÉ (REGIÃO DE CAMPINAS)": "SUMARÉ",
         "DE ESPORTES": "ESPORTES",
-        # Patronos para Cidades
         "PROF. ANTONIO BELIZANDRO BARBOSA REZENDE": "ITAPETININGA",
         "PROF. FERNANDO AMARAL DE ALMEIDA PRADO": "ARAÇATUBA",
         "PROF. WALDOMIRO MAY": "CRUZEIRO",
@@ -93,11 +83,8 @@ def normalize_fatec_name(name):
     }
 
     name = mapping.get(name, name)
-
-    # 6. Segunda passada de limpeza caso o mapping tenha retornado algo com prefixo
     name = re.sub(r"^FATEC\s+", "", name)
 
-    # 7. Formatação Final
     name_clean = (
         name.title()
         .replace(" Do ", " do ")
@@ -110,9 +97,6 @@ def normalize_fatec_name(name):
 
 
 def normalize_curso_name(name):
-    """
-    Normaliza o nome do curso para Title Case, tratando textos espalhados.
-    """
     if not name:
         return ""
 
@@ -121,20 +105,51 @@ def normalize_curso_name(name):
     if len(name) > 3 and len(letras_sem_espaco) < len(name) / 1.5:
         name = letras_sem_espaco
 
-    name = name.strip().title()
+    name = name.strip()
 
-    # Preposições em minúsculo
-    for word, replacement in [
-        (" De ", " de "),
-        (" Da ", " da "),
-        (" Do ", " do "),
-        (" E ", " e "),
-    ]:
+    # Apenas correções tipográficas e ortográficas — mesmo curso, grafia errada
+    CURSO_MAPPING = {
+        # Espaçados (vindos de PDFs com OCR ruim)
+        "A G R O In D Ú S T R Ia": "Agroindústria",
+        "A G R O N e G Ó C Io": "Agronegócio",
+        "A L Im e N T O S": "Alimentos",
+        "B Io C O M B U S T Ív e Is": "Biocombustíveis",
+        "E S T R A D A S": "Estradas",
+        "L O G Í S T I C A": "Logística",
+        "M A R K e T In G": "Marketing",
+        "S O L D A G e M": "Soldagem",
+        # Erros ortográficos claros
+        "Logistica": "Logística",
+        "Instalações Eletricas": "Instalações Elétricas",
+        "Bioenergia Sucro-Alcooleira": "Bioenergia Sucroalcooleira",
+        # Abreviações de PDF (mesmo curso, texto cortado)
+        "Design de Produto Com Ênfase Em Proc. de Prod. e Indust.": "Design de Produto com Ênfase em Processos de Produção e Industrialização",
+        "Gestão da Sustent. Ambiental, Social e Governança Corporativa": "Gestão da Sustentabilidade Ambiental, Social e Governança Corporativa",
+        # Variações de artigo/preposição no mesmo nome
+        "Sistemas Para Internet": "Sistemas para Internet",
+        "Sistemas Para A Internet": "Sistemas para Internet",
+        "Sistemas Para Internet (Asti)": "Sistemas para Internet",
+    }
+
+    name_upper = name.upper()
+    for variant, canonical in CURSO_MAPPING.items():
+        if variant.upper() == name_upper:
+            return canonical
+
+    # Title case
+    name = name.title()
+
+    preposicoes = {
+        " De ": " de ", " Da ": " da ", " Do ": " do ",
+        " Dos ": " dos ", " Das ": " das ", " E ": " e ",
+        " Para ": " para ", " Com ": " com ", " No ": " no ",
+        " Na ": " na ", " Em ": " em ",
+    }
+    for word, replacement in preposicoes.items():
         name = name.replace(word, replacement)
 
-    # Siglas em MAIÚSCULO
-    for sigla in ["ADS", "TI", "EAD", "IT"]:
-        # Busca a sigla como palavra inteira (case insensitive) e substitui
+    siglas = ["ADS", "TI", "EAD", "IT", "ASTI"]
+    for sigla in siglas:
         pattern = re.compile(rf"\b{sigla}\b", re.IGNORECASE)
         name = pattern.sub(sigla, name)
 

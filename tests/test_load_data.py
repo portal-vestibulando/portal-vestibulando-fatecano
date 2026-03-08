@@ -52,11 +52,15 @@ class TestLoadDataCommand:
         curso = Curso.objects.get(nome="Análise e Desenvolvimento de Sistemas")
 
         # Verifica Demanda
-        demanda = Demanda.objects.get(fatec=fatec, curso=curso, ano=2024, semestre=1)
+        demanda = Demanda.objects.get(
+            curso_fatec__fatec=fatec, curso_fatec__curso=curso, ano=2024, semestre=1
+        )
         assert demanda.demanda == 10.0
 
         # Verifica NotaCorte
-        nota = NotaCorte.objects.get(fatec=fatec, curso=curso, ano=2024, semestre=1)
+        nota = NotaCorte.objects.get(
+            curso_fatec__fatec=fatec, curso_fatec__curso=curso, ano=2024, semestre=1
+        )
         assert nota.nota == 85.5
 
     def test_parse_methods(self):

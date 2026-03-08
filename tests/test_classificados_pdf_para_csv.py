@@ -19,7 +19,6 @@ from classificados_pdf_para_csv import (
     _extrair_linhas,
     _parse_curso,
     _salvar_csv,
-    normalizar_texto_pdf,
     pdf_para_csv,
 )
 
@@ -71,34 +70,6 @@ PAGINA_COM_LIXO_NO_INICIO = """\
 Curso: 1999 ANÁLISE E DESENVOLVIMENTO DE SISTEMAS Período: Noite
    * 1 ALUNO COM LIXO 01.00001-0 SIM SIM 95,000 Classificado
 """
-
-
-# ---------------------------------------------------------------------------
-# normalizar_texto_pdf
-# ---------------------------------------------------------------------------
-
-
-class TestNormalizarTextoPdf:
-    def test_letras_espacadas(self):
-        # Alta densidade de espaços → remove todos
-        assert normalizar_texto_pdf("S O L D A G E M") == "SOLDAGEM"
-
-    def test_estradas_espacado(self):
-        assert normalizar_texto_pdf("E S T R A D A S") == "ESTRADAS"
-
-    def test_texto_normal_nao_alterado(self):
-        resultado = normalizar_texto_pdf("Análise e Desenvolvimento")
-        assert resultado == "Análise e Desenvolvimento"
-
-    def test_texto_vazio(self):
-        assert normalizar_texto_pdf("") == ""
-
-    def test_none_retorna_vazio(self):
-        assert normalizar_texto_pdf(None) == ""
-
-    def test_espacos_extras_normalizados(self):
-        # Texto normal com espaços duplos deve ser normalizado
-        assert normalizar_texto_pdf("NOME  COM   ESPACOS") == "NOME COM ESPACOS"
 
 
 # ---------------------------------------------------------------------------
