@@ -41,25 +41,39 @@ class Command(BaseCommand):
             return int(value)
         return 0
 
-    def resolver_curso(self, nome_bruto):
+    def resolver_curso(self, nome_bruto, nome_normalizado):
         """
-        Resolve o nome bruto para um Curso canônico.
-        Tenta pelo nome canônico, depois pelo alias.
-        Se não achar, cria novo curso e registra o nome como alias.
+        Resolve o nome normalizado para um Curso canônico.
+        Registra tanto o nome normalizado quanto o bruto como CursoAlias,
+        preservando o rastro completo de como os dados chegaram.
         """
+        def registrar_aliases(curso):
+            CursoAlias.objects.get_or_create(
+                nome_original=nome_normalizado,
+                defaults={"curso": curso}
+            )
+            # Só registra o bruto se for diferente do normalizado
+            if nome_bruto != nome_normalizado:
+                CursoAlias.objects.get_or_create(
+                    nome_original=nome_bruto,
+                    defaults={"curso": curso}
+                )
+
         # Tenta nome canônico direto
-        curso = Curso.objects.filter(nome=nome_bruto).first()
+        curso = Curso.objects.filter(nome=nome_normalizado).first()
         if curso:
+            registrar_aliases(curso)
             return curso
 
-        # Tenta pelo alias
-        alias = CursoAlias.objects.filter(nome_original=nome_bruto).first()
+        # Tenta pelo alias do nome normalizado
+        alias = CursoAlias.objects.filter(nome_original=nome_normalizado).first()
         if alias:
+            registrar_aliases(alias.curso)
             return alias.curso
 
-        # Não achou — cria e já registra o próprio nome como alias
-        curso = Curso.objects.create(nome=nome_bruto)
-        CursoAlias.objects.create(curso=curso, nome_original=nome_bruto)
+        # Não achou — cria novo curso e registra os aliases
+        curso = Curso.objects.create(nome=nome_normalizado)
+        registrar_aliases(curso)
         return curso
 
     def resolver_curso_fatec(self, fatec, curso, periodo, codigo_curso=None):
@@ -74,7 +88,6 @@ class Command(BaseCommand):
             defaults={"codigo_curso": codigo_curso},
         )
 
-        # Se já existia mas sem código, e agora temos o código, atualiza
         if not created and codigo_curso and not curso_fatec.codigo_curso:
             curso_fatec.codigo_curso = codigo_curso
             curso_fatec.save(update_fields=["codigo_curso"])
@@ -100,12 +113,15 @@ class Command(BaseCommand):
             with open(file_path, "r", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    fatec_nome = normalize_fatec_name(row["unidade_original"].strip())
-                    curso_nome = normalize_curso_name(row["curso"].strip())
+                    fatec_nome_bruto = row["unidade_original"].strip()
+                    curso_nome_bruto = row["curso"].strip()
+
+                    fatec_nome = normalize_fatec_name(fatec_nome_bruto)
+                    curso_nome = normalize_curso_name(curso_nome_bruto)
                     periodo = row.get("periodo", "").strip().title()
 
                     fatec, _ = Fatec.objects.get_or_create(nome=fatec_nome)
-                    curso = self.resolver_curso(curso_nome)
+                    curso = self.resolver_curso(curso_nome_bruto, curso_nome)
                     curso_fatec = self.resolver_curso_fatec(fatec, curso, periodo)
 
                     Demanda.objects.update_or_create(
@@ -146,15 +162,15 @@ class Command(BaseCommand):
             with open(file_path, "r", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    curso_nome_raw = row.get("curso", "").strip()
-                    if not curso_nome_raw:
+                    curso_nome_bruto = row.get("curso", "").strip()
+                    if not curso_nome_bruto:
                         continue
 
-                    curso_nome = normalize_curso_name(curso_nome_raw)
+                    curso_nome = normalize_curso_name(curso_nome_bruto)
                     periodo = row.get("periodo", "").strip().title()
                     codigo_curso = row.get("codigo_curso", "").strip() or None
 
-                    curso = self.resolver_curso(curso_nome)
+                    curso = self.resolver_curso(curso_nome_bruto, curso_nome)
                     curso_fatec = self.resolver_curso_fatec(
                         fatec, curso, periodo, codigo_curso
                     )

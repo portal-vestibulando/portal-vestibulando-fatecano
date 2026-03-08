@@ -57,4 +57,5 @@ Issues para criação dos cards
 Arquitetura do Sistema em: [Docs/architeture.md](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/blob/main/docs/architecture.md)
 
 ## 🚀 Funções Atuais
-- **Painel de Gestão (`/admin`) padrão do Django**: Interface completa para gerenciamento de todas as entidades, como: Fatecs, Cursos, Demandas e Notas de Corte
+- **Tela Temporaria de Validação de Dados (`/`)**: Interface para consulta rápida de todas as unidades, cursos, demandas históricas e notas de corte (Classificados) já importados.
+- **Painel Admin (`/admin`)**: Interface completa para gerenciamento manual de todas as entidades.

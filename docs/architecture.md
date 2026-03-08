@@ -105,19 +105,21 @@ Tabela mais granular do sistema. Não guarda apenas "a nota de corte final", mas
 - Com todos os classificados salvos, é possível calcular em tempo de execução a nota mínima de aprovação, a distribuição de notas por cota e comparar com a expectativa de nota do candidato.
 - A restrição `unique_together = ("curso_fatec", "ano", "semestre", "posicao")` garante que a mesma posição não seja inserida duas vezes para o mesmo vestibular.
 
-## Fluxo de Importação
+## Fluxo de Importação e Normalização
+
+O sistema utiliza um módulo especializado em `core/normalization/` para garantir a integridade dos dados vindo de diferentes fontes (HTML, PDF, CSV). 
 
 ```
 CSVs de Demanda (2007–2026)
-    └─▶ normalize_fatec_name()
-    └─▶ normalize_curso_name()
+    └─▶ normalization.fatecs.normalize_fatec_name()
+    └─▶ normalization.cursos.normalize_curso_name()
     └─▶ resolver_curso()          # busca canônico → alias → cria novo
     └─▶ resolver_curso_fatec()    # busca ou cria CursoFatec (sem codigo_curso)
     └─▶ Demanda.update_or_create()
 
 PDFs → CSVs de Classificados (2026/1)
-    └─▶ normalize_fatec_name()
-    └─▶ normalize_curso_name()
+    └─▶ normalization.fatecs.normalize_fatec_name()
+    └─▶ normalization.cursos.normalize_curso_name()
     └─▶ resolver_curso()          # mesmo fluxo
     └─▶ resolver_curso_fatec()    # preenche codigo_curso se ainda estava vazio
     └─▶ NotaCorte.update_or_create()
