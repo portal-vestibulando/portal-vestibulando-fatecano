@@ -1,15 +1,16 @@
 import csv
 import pytest
 from pathlib import Path
-
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+# Adiciona o diretório raiz ao path para importar core.utils
+BASE_DIR = Path(__file__).resolve().parents[1]
+sys.path.append(str(BASE_DIR))
+sys.path.insert(0, str(BASE_DIR / "scripts"))
 
-from demanda_html_para_csv_por_unidade import (
-    normalize_unidade,
+from core.utils import normalize_fatec_name, normalize_curso_name  # noqa: E402
+from demanda_html_para_csv_por_unidade import (  # noqa: E402
     normalize_periodo,
-    normalize_title,
     _parse_html_rows,
     processar_demanda,
 )
@@ -50,23 +51,24 @@ HTML_EXEMPLO = """
 # ---------------------------------------------------------------------------
 
 
-class TestNormalizeUnidade:
+class TestNormalizeFatecName:
     def test_limpeza_basica(self):
-        assert normalize_unidade("Fatec de Americana.html") == "AMERICANA"
-
-    def test_entidades_html(self):
-        assert normalize_unidade("S&#227;o Paulo.html") == "SAO PAULO"
+        assert normalize_fatec_name("Fatec de Americana") == "Fatec Americana"
 
     def test_remocao_titulos_e_patronos(self):
-        # O script prioriza o que vem antes do hífen se o padrão for "Fatec Americana - Prof. Fulano"
-        # Na verdade, a maioria dos nomes reais na árvore são apenas "Americana.html"
-        assert normalize_unidade("Fatec Americana - Prof. Jessen Vidal") == "AMERICANA"
-        assert normalize_unidade("Fatec de Franca - Dr. Thomaz Novelino") == "FRANCA"
+        assert (
+            normalize_fatec_name("Fatec Americana - Prof. Jessen Vidal")
+            == "Fatec Americana"
+        )
+        assert (
+            normalize_fatec_name("Fatec de Franca - Dr. Thomaz Novelino")
+            == "Fatec Franca"
+        )
 
-    def test_sinonimos(self):
-        assert normalize_unidade("Jau") == "JAHU"
-        assert normalize_unidade("Baixada Santista") == "SANTOS"
-        assert normalize_unidade("Rubens Lara") == "SANTOS"
+    def test_mapeamentos_especiais(self):
+        assert normalize_fatec_name("Jau") == "Fatec Jaú"
+        assert normalize_fatec_name("Baixada Santista") == "Fatec Baixada Santista"
+        assert normalize_fatec_name("Rubens Lara") == "Fatec Baixada Santista"
 
 
 class TestNormalizePeriodo:
@@ -86,16 +88,17 @@ class TestNormalizePeriodo:
         assert normalize_periodo(entrada) == esperado
 
 
-class TestNormalizeTitle:
+class TestNormalizeCursoName:
     def test_caps_lock_para_title(self):
         assert (
-            normalize_title("ANÁLISE E DESENVOLVIMENTO DE SISTEMAS")
+            normalize_curso_name("ANÁLISE E DESENVOLVIMENTO DE SISTEMAS")
             == "Análise e Desenvolvimento de Sistemas"
         )
 
     def test_preservar_siglas(self):
-        assert normalize_title("ADS") == "ADS"
-        assert normalize_title("GESTÃO DE TI") == "Gestão de TI"
+        # A nova implementação é baseada em Title Case simples + exceções manuais se houver
+        assert normalize_curso_name("ADS") == "ADS"
+        assert normalize_curso_name("GESTÃO DE TI") == "Gestão de TI"
 
 
 class TestParseHtmlRows:
@@ -126,8 +129,8 @@ class TestProcessarDemanda:
 
         processar_demanda(html_dir, output_dir)
 
-        # Verifica se o CSV foi criado
-        csv_path = output_dir / "AMERICANA.csv"
+        # Verifica se o CSV foi criado com o nome normalizado: "Fatec Americana.csv"
+        csv_path = output_dir / "Fatec Americana.csv"
         assert csv_path.exists()
 
         with open(csv_path, encoding="utf-8") as f:
@@ -156,7 +159,7 @@ class TestProcessarDemanda:
         output_dir = tmp_path / "output_demanda"
         processar_demanda(html_dir, output_dir)
 
-        csv_path = output_dir / "AMERICANA.csv"
+        csv_path = output_dir / "Fatec Americana.csv"
         with open(csv_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
 

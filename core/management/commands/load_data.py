@@ -4,6 +4,7 @@ import csv
 from django.core.management.base import BaseCommand
 from core.models import Fatec, Curso, Demanda, NotaCorte
 from django.conf import settings
+from core.utils import normalize_fatec_name, normalize_curso_name
 
 
 class Command(BaseCommand):
@@ -26,7 +27,11 @@ class Command(BaseCommand):
     def parse_float(self, value):
         if not value:
             return 0.0
-        return float(str(value).replace(".", "").replace(",", "."))
+        val_str = str(value).replace(".", "").replace(",", ".")
+        try:
+            return float(val_str)
+        except ValueError:
+            return 0.0
 
     def parse_int(self, value):
         if not value:
@@ -53,15 +58,18 @@ class Command(BaseCommand):
             with open(file_path, "r", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    fatec_nome = row["unidade_original"].strip()
-                    curso_nome = row["curso"].strip()
+                    fatec_nome_raw = row["unidade_original"].strip()
+                    curso_nome_raw = row["curso"].strip()
+
+                    fatec_nome = normalize_fatec_name(fatec_nome_raw)
+                    curso_nome = normalize_curso_name(curso_nome_raw)
 
                     fatec, _ = Fatec.objects.get_or_create(nome=fatec_nome)
                     curso, _ = Curso.objects.get_or_create(nome=curso_nome)
 
                     ano = self.parse_int(row.get("ano"))
                     semestre = self.parse_int(row.get("semestre"))
-                    periodo = row.get("periodo", "").strip()
+                    periodo = row.get("periodo", "").strip().title()
                     vagas = self.parse_int(row.get("vagas"))
                     inscritos = self.parse_int(row.get("inscritos"))
                     demanda_val = self.parse_float(row.get("demanda"))
@@ -91,28 +99,24 @@ class Command(BaseCommand):
         for file_path in classificados_files:
             filename = os.path.basename(file_path)
 
-            nome_extraido = filename.replace(".csv", "").strip()
-            if " - " in nome_extraido:
-                nome_extraido = nome_extraido.split(" - ", 1)[1].strip()
+            nome_extraido_raw = filename.replace(".csv", "").strip()
+            if " - " in nome_extraido_raw:
+                nome_extraido_raw = nome_extraido_raw.split(" - ", 1)[1].strip()
 
-            fatec, created = Fatec.objects.get_or_create(nome=nome_extraido)
-            if created:
-                self.stdout.write(
-                    self.style.WARNING(
-                        f"Atenção: Fatec '{nome_extraido}' criada a partir do arquivo de classificados, possivelmente devido à divergência de nome com arquivo de demandas."
-                    )
-                )
+            fatec_nome = normalize_fatec_name(nome_extraido_raw)
+            fatec, _ = Fatec.objects.get_or_create(nome=fatec_nome)
 
             with open(file_path, "r", encoding="utf-8-sig") as f:
                 reader = csv.DictReader(f)
                 for row in reader:
-                    curso_nome = row.get("curso", "").strip()
-                    if not curso_nome:
+                    curso_nome_raw = row.get("curso", "").strip()
+                    if not curso_nome_raw:
                         continue
 
+                    curso_nome = normalize_curso_name(curso_nome_raw)
                     curso, _ = Curso.objects.get_or_create(nome=curso_nome)
 
-                    periodo = row.get("periodo", "").strip()
+                    periodo = row.get("periodo", "").strip().title()
                     posicao = self.parse_int(row.get("posição"))
                     nota_val = self.parse_float(row.get("nota"))
 

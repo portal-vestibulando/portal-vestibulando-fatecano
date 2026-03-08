@@ -6,6 +6,12 @@ from pathlib import Path
 
 import pdfplumber
 
+# Adiciona o diretório raiz ao path para importar core.utils
+BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.append(str(BASE_DIR))
+
+from core.utils import normalize_fatec_name, normalize_curso_name  # noqa: E402
+
 logging.getLogger("pdfminer").setLevel(logging.ERROR)
 
 # Diretórios padrão
@@ -59,10 +65,10 @@ def _parse_curso(curso_raw: str) -> tuple[str, str, str]:
     match = COURSE_PARTS_RE.match(curso_raw)
     if match:
         codigo = match.group(1)
-        nome = normalizar_texto_pdf(match.group(2))
+        nome = normalize_curso_name(match.group(2))
         periodo = match.group(3).strip()
         return codigo, nome, periodo
-    return "", normalizar_texto_pdf(curso_raw), ""
+    return "", normalize_curso_name(curso_raw), ""
 
 
 def _extrair_linhas(pdf_path: Path) -> list[dict]:
@@ -160,7 +166,20 @@ def pdf_para_csv(pdf_path: Path, output_dir: Path) -> Path:
     if not rows:
         raise ValueError("Nenhum candidato encontrado.")
 
-    csv_path = output_dir / pdf_path.with_suffix(".csv").name
+    # Extrai o nome da Fatec do arquivo (ex: "20241 - Fatec Sao Paulo.pdf")
+    filename = pdf_path.stem
+    prefixo = ""
+    if " - " in filename:
+        partes = filename.split(" - ", 1)
+        prefixo = partes[0] + " - "
+        fatec_raw = partes[1]
+    else:
+        fatec_raw = filename
+
+    fatec_norm = normalize_fatec_name(fatec_raw)
+    csv_filename = f"{prefixo}{fatec_norm}.csv"
+    csv_path = output_dir / csv_filename
+
     _salvar_csv(rows, csv_path)
     return csv_path
 

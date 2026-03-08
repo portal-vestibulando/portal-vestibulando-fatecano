@@ -112,19 +112,19 @@ class TestParseCurso:
             "1999 ANÁLISE E DESENVOLVIMENTO DE SISTEMAS Período: Noite"
         )
         assert codigo == "1999"
-        assert nome == "ANÁLISE E DESENVOLVIMENTO DE SISTEMAS"
+        assert nome == "Análise e Desenvolvimento de Sistemas"
         assert periodo == "Noite"
 
     def test_curso_com_nome_espacado(self):
         codigo, nome, periodo = _parse_curso("900 S O L D A G E M Período: Noite")
         assert codigo == "900"
-        assert nome == "SOLDAGEM"
+        assert nome == "Soldagem"
         assert periodo == "Noite"
 
     def test_estradas_espacado(self):
         codigo, nome, periodo = _parse_curso("902 E S T R A D A S Período: Noite")
         assert codigo == "902"
-        assert nome == "ESTRADAS"
+        assert nome == "Estradas"
         assert periodo == "Noite"
 
     def test_periodo_manha(self):
@@ -135,11 +135,11 @@ class TestParseCurso:
         codigo, nome, periodo = _parse_curso("Curso sem padrão conhecido")
         assert codigo == ""
         assert periodo == ""
-        assert "Curso sem padrão conhecido" in nome
+        assert "Curso Sem Padrão Conhecido" in nome
 
     def test_formato_desconhecido_normaliza_nome_espacado(self):
         codigo, nome, _ = _parse_curso("S O L D A G E M")
-        assert nome == "SOLDAGEM"
+        assert nome == "Soldagem"
 
 
 # ---------------------------------------------------------------------------
@@ -175,7 +175,7 @@ class TestExtrairLinhas:
 
         primeiro = rows[0]
         assert primeiro["codigo_curso"] == "1999"
-        assert primeiro["curso"] == "ANÁLISE E DESENVOLVIMENTO DE SISTEMAS"
+        assert primeiro["curso"] == "Análise e Desenvolvimento de Sistemas"
         assert primeiro["periodo"] == "Noite"
         assert primeiro["posição"] == "1"
         assert primeiro["nota"] == "97,180"
@@ -192,7 +192,7 @@ class TestExtrairLinhas:
         ):
             rows = _extrair_linhas(pdf_path)
 
-        assert rows[0]["curso"] == "SOLDAGEM"
+        assert rows[0]["curso"] == "Soldagem"
 
     def test_multiplos_cursos_na_mesma_pagina(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
@@ -205,8 +205,8 @@ class TestExtrairLinhas:
             rows = _extrair_linhas(pdf_path)
 
         cursos = [r["curso"] for r in rows]
-        assert "ANÁLISE E DESENVOLVIMENTO DE SISTEMAS" in cursos
-        assert "ESTRADAS" in cursos
+        assert "Análise e Desenvolvimento de Sistemas" in cursos
+        assert "Estradas" in cursos
 
     def test_pagina_vazia_ignorada(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
@@ -354,7 +354,8 @@ class TestPdfParaCsv:
         ):
             csv_path = pdf_para_csv(pdf_path, output_dir)
 
-        assert csv_path == output_dir / "lista.csv"
+        assert csv_path == output_dir / "Fatec Lista.csv"
+
         assert csv_path.exists()
 
     def test_erro_se_pdf_nao_existe(self, tmp_path):
@@ -402,4 +403,4 @@ class TestPdfParaCsv:
         ):
             csv_path = pdf_para_csv(pdf_path, output_dir)
 
-        assert csv_path.name == "fatec_sp.csv"
+        assert csv_path.name == "Fatec Fatec_Sp.csv"

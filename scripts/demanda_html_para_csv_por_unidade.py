@@ -1,13 +1,17 @@
 import csv
 import re
 import sys
-import unicodedata
 import html as html_lib
 from collections import defaultdict
 from pathlib import Path
 
-# Diretórios padrão
+# Adiciona o diretório raiz ao path para importar core.utils
 BASE_DIR = Path(__file__).resolve().parent.parent
+sys.path.append(str(BASE_DIR))
+
+from core.utils import normalize_fatec_name, normalize_curso_name  # noqa: E402
+
+# Diretórios padrão
 HTML_DIR = BASE_DIR / "data" / "demanda_scraping"
 OUTPUT_DIR = BASE_DIR / "data" / "output_demanda"
 
@@ -21,33 +25,6 @@ CSV_FIELDNAMES = [
     "vagas",
     "demanda",
 ]
-
-
-def normalize_unidade(name: str) -> str:
-    """Consolida nomes de unidades removendo títulos e aplicando sinônimos."""
-    name = html_lib.unescape(name)
-    name = name.replace(".html", "").strip()
-
-    # Remove acentos e converte para maiúsculas
-    name = unicodedata.normalize("NFD", name)
-    name = "".join(c for c in name if unicodedata.category(c) != "Mn")
-    name = name.upper()
-
-    name = re.sub(r"^FATEC\s+(DE\s+)?", "", name)
-    name = re.split(r"[\-\(\:\;]", name)[0].strip()
-    name = re.sub(
-        r"\s+(PROF|DR|PADRE|JORNALISTA|DEPUTADO|MINISTRO|ESTUDANTE).*", "", name
-    )
-
-    sinonimos = {
-        "JAU": "JAHU",
-        "BAIXADA SANTISTA": "SANTOS",
-        "RUBENS LARA": "SANTOS",
-        "SAO CAETANO": "SAO CAETANO DO SUL",
-    }
-
-    essence = sinonimos.get(name, name)
-    return re.sub(r"\s+", " ", essence).strip()
 
 
 def normalize_periodo(p: str) -> str:
@@ -76,25 +53,6 @@ def normalize_periodo(p: str) -> str:
     return p.title()
 
 
-def normalize_title(text: str) -> str:
-    """Converte nomes em CAPS LOCK para Title Case."""
-    if not text or not text.isupper():
-        return text.strip() if text else ""
-
-    text = text.title()
-    for word, replacement in [
-        (" De ", " de "),
-        (" Da ", " da "),
-        (" Do ", " do "),
-        (" E ", " e "),
-        (" Para ", " para "),
-    ]:
-        text = text.replace(word, replacement)
-
-    # Siglas comuns
-    return text.replace("Ads", "ADS").replace("It", "IT").replace("Ti", "TI").strip()
-
-
 def _parse_html_rows(html_content: str) -> list[dict]:
     """Extrai dados da tabela HTML."""
     rows = []
@@ -114,7 +72,7 @@ def _parse_html_rows(html_content: str) -> list[dict]:
 
         rows.append(
             {
-                "curso": normalize_title(cols[0]),
+                "curso": normalize_curso_name(cols[0]),
                 "periodo": normalize_periodo(cols[1]),
                 "inscritos": cols[2],
                 "vagas": cols[3],
@@ -154,7 +112,7 @@ def processar_demanda(html_dir: Path, output_dir: Path):
                 continue
 
             unidade_raw = html_file.stem
-            unidade_norm = normalize_unidade(unidade_raw)
+            unidade_norm = normalize_fatec_name(unidade_raw)
 
             try:
                 content = html_file.read_text(encoding="utf-8")

@@ -153,6 +153,12 @@ Se você adicionou, alterou ou excluiu dados via Painel Admin e quer criar um no
 python manage.py dumpdata core --indent 2 > data/core_dump.json
 ```
 
+### Carregar um Dump (Importar dados de um arquivo .json)
+Se você já possui um arquivo de dump e quer restaurar os dados para o banco:
+```bash
+python manage.py loaddata data/core_dump.json
+```
+
 ### Dropar (Apagar) o Banco de Dados Atual
 Se algo deu errado e você precisa limpar todo o banco para recomeçar do zero.
 No Linux/macOS:
@@ -164,8 +170,10 @@ No Windows:
 del db.sqlite3
 ```
 
-### Popular a base lendo todos os arquivos CSV nativos (Demorado)
-Em vez de usar `loaddata data/core_dump.json`, que é um atalho para a base já trabalhada, você pode invocar o script criado para ler, parsear os CSVs e popular todas as informações, tabelas e relações no banco de dados:
+### Popular a base lendo todos os arquivos CSV nativos (Normalizado)
+Dados brutos: https://drive.google.com/drive/u/0/folders/1IuPJAUQUnkdIjmvsqWC0furwWp5soP1B
+
+Em vez de usar `loaddata data/core_dump.json`, que é um atalho para a base já trabalhada, você pode invocar o script criado para ler, parsear os CSVs e popular todas as informações aplicando automaticamente as regras de normalização para evitar duplicatas de unidades e cursos:
 ```bash
 python manage.py load_data --ano-classificados=2026 --semestre-classificados=1
 ```
