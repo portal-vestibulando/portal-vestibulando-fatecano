@@ -1,12 +1,19 @@
 # Executando o projeto
-
+- [Setup](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#setup-inicial-todos-os-ambientes)
+- [Setup Linux/Mac](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-linux--macos)
+- [Setup Windows](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-windows)
+- [Setup Docker](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-docker)
+- [Setup Docker Compose](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-docker-compose)
+- [Variaveis de ambiente](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#vari%C3%A1veis-de-ambiente)
+- [Acessando o sistema](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#acessando-o-sistema)
+- [Manipulando o Banco de Dados](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#%EF%B8%8F-manipula%C3%A7%C3%A3o-do-banco-de-dados)
 ## Pré-requisitos
 
 - Python 3.12+
 - pip
 - Git
 
-## Configuração inicial (todos os ambientes)
+## Setup inicial (todos os ambientes)
 > [!IMPORTANT]
 > Antes de rodar o projeto pela primeira vez, copie o arquivo de variáveis de ambiente:
 
@@ -16,7 +23,7 @@ cp .env.example .env
 
 ---
 
-## Com Linux / macOS
+### Com Linux / macOS
 
 ```bash
 # 1. Criar e ativar o ambiente virtual
@@ -40,25 +47,7 @@ Acesse: http://localhost:8000
 
 ---
 
-## Acessando o Sistema
-
-Após iniciar o servidor, a página inicial redirecionará você para o painel de admin:
-
-| Rota | Descrição |
-|---|---|
-| http://localhost:8000/admin | Painel de Admin do Djagno para gerenciar registros do banco de dados. |
-
-### Configurando o Acesso ao Admin
-Para acessar o painel admin (`/admin`), você precisa criar um usuário mestre (superuser):
-
-```bash
-python manage.py createsuperuser
-```
-Siga as instruções no terminal para definir nome de usuário, e-mail e senha.
-
----
-
-## Com Windows
+### Com Windows
 > [!CAUTION]
 > NÃO TESTEI AINDA
 
@@ -84,15 +73,15 @@ Acesse: http://localhost:8000
 
 ---
 
-## Com Docker
+### Com Docker
 
-### Buildar a imagem
+#### Buildar a imagem
 
 ```bash
 docker build -t portal-vestibulando-fatecano .
 ```
 
-### Rodar o container
+#### Rodar o container
 
 ```bash
 docker run -p 8000:8000 --env-file .env portal-vestibulando-fatecano
@@ -102,22 +91,22 @@ Acesse: http://localhost:8000
 
 ---
 
-## Com Docker Compose
+### Com Docker Compose
 
-### Buildar e subir os containers
+#### Buildar e subir os containers
 
 ```bash
 docker compose up --build
 ```
 
-### Subir sem rebuildar
+#### Subir sem rebuildar
 
 ```bash
 docker compose up
 ```
 Acesse: http://localhost:8000
 
-### Rodar em background
+#### Rodar em background
 
 ```bash
 docker compose up -d
@@ -125,7 +114,7 @@ docker compose up -d
 
 Acesse: http://localhost:8000
 
-### Derrubar os containers
+#### Derrubar os containers
 
 ```bash
 docker compose down
@@ -140,6 +129,24 @@ docker compose down
 | `SECRET_KEY` | Chave secreta do Django | `django-insecure-xxx...` |
 | `DEBUG` | Modo de depuração | `True` ou `False` |
 | `ALLOWED_HOSTS` | Hosts permitidos | `localhost,127.0.0.1` |
+
+---
+
+## Acessando o Sistema
+
+Após iniciar o servidor, a página inicial redirecionará você para o painel de admin:
+
+| Rota | Descrição |
+|---|---|
+| http://localhost:8000/admin | Painel de Admin do Djagno para gerenciar registros do banco de dados. |
+
+### Configurando o Acesso ao Admin
+Para acessar o painel admin (`/admin`), você precisa criar um usuário mestre (superuser):
+
+```bash
+python manage.py createsuperuser
+```
+Siga as instruções no terminal para definir nome de usuário, e-mail e senha.
 
 ---
 
