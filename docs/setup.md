@@ -65,8 +65,6 @@ Acesse: http://localhost:8000
 ---
 
 ### Com Windows
-> [!CAUTION]
-> NÃO TESTEI AINDA
 
 ```bash
 # 1. Criar e ativar o ambiente virtual
