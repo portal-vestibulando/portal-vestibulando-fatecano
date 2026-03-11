@@ -5,7 +5,7 @@ PYTEST = venv/bin/pytest
 RUFF = venv/bin/ruff
 MANAGE = $(PYTHON) manage.py
 
-.PHONY: help install setup-env migrate run test lint format load-data etl dump-data reset-db
+.PHONY: help install setup-env migrate run test lint format load-data etl dump-data reset-db sast
 
 help: ## Exibe esta ajuda
 	@grep -E '^[a-zA-Z_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-20s\033[0m %s\n", $$1, $$2}'
@@ -53,3 +53,10 @@ reset-db: ## Apaga o banco de dados e recria tudo do zero (migrações + load)
 
 createsuperuser: ## Cria um superusuário para o admin
 	$(MANAGE) createsuperuser
+
+sast: ## Executa análise de segurança estática (Bandit + Safety)
+	@echo "==> Bandit: análise do código-fonte"
+	venv/bin/bandit -c bandit.toml -r apps/ scripts/ config/
+	@echo ""
+	@echo "==> pip-audit: vulnerabilidades nas dependências"
+	venv/bin/pip-audit -r requirements.txt

@@ -2,3 +2,5 @@
 ruff
 pytest
 pytest-django
+bandit
+pip-audit

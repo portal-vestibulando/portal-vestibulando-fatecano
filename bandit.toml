@@ -1,0 +1,12 @@
+[bandit]
+# Diretórios a analisar
+targets = ["apps", "scripts", "config"]
+
+# Excluir pastas que não são código de produção
+exclude_dirs = ["venv", "tests", ".github", "staticfiles"]
+
+# Nível mínimo de severidade para reportar: LOW / MEDIUM / HIGH
+severity = "LOW"
+
+# Nível mínimo de confiança: LOW / MEDIUM / HIGH
+confidence = "LOW"
