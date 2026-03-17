@@ -57,6 +57,7 @@ erDiagram
         int ano
         int semestre
         int posicao "Posição do candidato na classificação"
+        string situacao "Classificado ou Suplente"
         float nota
         boolean afro "Afrodescendente"
         boolean escola_publica "Ingressante de Escola Pública"
@@ -99,10 +100,11 @@ Tabela fato que capta a foto da concorrência de um `CursoFatec` em um ano e sem
 - A restrição `unique_together = ("curso_fatec", "ano", "semestre")` evita duplicatas ao reimportar semestres já existentes.
 
 ### `core_notacorte` (Model `NotaCorte`)
-Tabela mais granular do sistema. Não guarda apenas "a nota de corte final", mas armazena a **posição individual de cada classificado** em determinado vestibular. Atualmente contempla os classificados do **1º semestre de 2026**.
+Tabela mais granular do sistema. Não guarda apenas "a nota de corte final", mas armazena a **posição individual de cada candidato** (classificado ou suplente) em determinado vestibular. Atualmente contempla os dados do **1º semestre de 2026**.
 
+- **situacao**: Indica se o candidato foi `"Classificado"` ou `"Suplente"`. Extraído diretamente do PDF de classificação e preservado no CSV intermediário.
 - **afro** / **escola_publica**: Booleanos independentes baseados no sistema de bônus do Centro Paula Souza. Um candidato pode ser afrodescendente E de escola pública simultaneamente — são flags que não se excluem.
-- Com todos os classificados salvos, é possível calcular em tempo de execução a nota mínima de aprovação, a distribuição de notas por cota e comparar com a expectativa de nota do candidato.
+- Com classificados e suplentes salvos, é possível calcular a nota mínima de aprovação, a nota do último suplente, a distribuição por cota e comparar com a expectativa do candidato.
 - A restrição `unique_together = ("curso_fatec", "ano", "semestre", "posicao")` garante que a mesma posição não seja inserida duas vezes para o mesmo vestibular.
 
 ## Fluxo de Importação e Normalização
@@ -117,12 +119,14 @@ CSVs de Demanda (2007–2026)
     └─▶ resolver_curso_fatec()    # busca ou cria CursoFatec (sem codigo_curso)
     └─▶ Demanda.update_or_create()
 
-PDFs → CSVs de Classificados (2026/1)
+PDFs → CSVs de Classificados (2026/1)          # via scripts/classificados_pdf_para_csv.py
+    └─▶ extrai classificados E suplentes (campo situacao preservado)
     └─▶ normalization.fatecs.normalize_fatec_name()
     └─▶ normalization.cursos.normalize_curso_name()
+    └─▶ filtro: apenas Fatecs em data/metropolitana.txt
     └─▶ resolver_curso()          # mesmo fluxo
     └─▶ resolver_curso_fatec()    # preenche codigo_curso se ainda estava vazio
-    └─▶ NotaCorte.update_or_create()
+    └─▶ NotaCorte.update_or_create()  # salva situacao, nota, afro, escola_publica
 ```
 
 ## Como o ORM Lida com Isso

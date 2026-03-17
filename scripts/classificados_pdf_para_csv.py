@@ -42,6 +42,7 @@ CSV_FIELDNAMES = [
     "curso",
     "periodo",
     "posição",
+    "situacao",
     "nota",
     "ações afirmativas",
     "escola publica",
@@ -88,10 +89,6 @@ def _extrair_linhas(pdf_path: Path) -> list[dict]:
                         line_match.groups()
                     )
 
-                    # Filtra apenas classificados
-                    if situacao.lower() != "classificado":
-                        continue
-
                     codigo, nome_curso, periodo = _parse_curso(current_course_raw)
                     rows.append(
                         {
@@ -99,6 +96,7 @@ def _extrair_linhas(pdf_path: Path) -> list[dict]:
                             "curso": nome_curso,
                             "periodo": periodo,
                             "posição": posicao,
+                            "situacao": situacao.capitalize(),
                             "nota": nota,
                             "ações afirmativas": afirmativas,
                             "escola publica": escola,

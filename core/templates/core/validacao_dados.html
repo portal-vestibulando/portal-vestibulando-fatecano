@@ -63,12 +63,13 @@
                         </tbody>
                     </table>
 
-                    <h5>Notas de Corte / Classificados</h5>
+                    <h5>Notas de Corte / Classificados e Suplentes</h5>
                     <table>
                         <thead>
                             <tr>
                                 <th>Ano/Semestre</th>
                                 <th>Posição</th>
+                                <th>Situação</th>
                                 <th>Nota</th>
                                 <th>Afro</th>
                                 <th>Escola Pública</th>
@@ -79,12 +80,13 @@
                                 <tr>
                                     <td>{{ nota.ano }}/{{ nota.semestre }}</td>
                                     <td>{{ nota.posicao }}</td>
+                                    <td>{{ nota.situacao }}</td>
                                     <td>{{ nota.nota }}</td>
                                     <td>{{ nota.afro|yesno:"Sim,Não" }}</td>
                                     <td>{{ nota.escola_publica|yesno:"Sim,Não" }}</td>
                                 </tr>
                             {% empty %}
-                                <tr><td colspan="5">Nenhuma nota de corte registrada.</td></tr>
+                                <tr><td colspan="6">Nenhuma nota de corte registrada.</td></tr>
                             {% endfor %}
                         </tbody>
                     </table>

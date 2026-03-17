@@ -63,6 +63,7 @@ class NotaCorte(models.Model):
     ano = models.IntegerField()
     semestre = models.IntegerField()
     posicao = models.IntegerField()
+    situacao = models.CharField(max_length=20, default="Classificado")
     nota = models.FloatField()
     afro = models.BooleanField(default=False)
     escola_publica = models.BooleanField(default=False)

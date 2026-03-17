@@ -32,8 +32,12 @@ class TestLoadDataCommand:
                 return ["/fake/path/Fatec Zona Sul.csv"]
             return []
 
+        metropolitana_content = "São Paulo - Fatec Zona Sul - Dom Paulo Evaristo Arns\n"
+
         # Mocking open para retornar o conteúdo dos CSVs baseado no caminho
         def mocked_open_func(file, *args, **kwargs):
+            if str(file).endswith("data/metropolitana.txt"):
+                return io.StringIO(metropolitana_content)
             if "demanda.csv" in str(file):
                 return io.StringIO(demanda_csv_content)
             if "Fatec Zona Sul.csv" in str(file):

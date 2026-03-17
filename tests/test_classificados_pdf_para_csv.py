@@ -119,7 +119,7 @@ class TestParseCurso:
 
 
 class TestExtrairLinhas:
-    def test_extrai_apenas_classificados(self, tmp_path):
+    def test_extrai_classificados_e_suplentes(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
 
@@ -129,10 +129,13 @@ class TestExtrairLinhas:
         ):
             rows = _extrair_linhas(pdf_path)
 
-        # posição 4 é Suplente e não deve aparecer
+        # PAGINA_EXEMPLO tem 3 classificados e 1 suplente — todos devem aparecer
         posicoes = [r["posição"] for r in rows]
-        assert "4" not in posicoes
-        assert len(rows) == 3
+        situacoes = [r["situacao"] for r in rows]
+        assert "4" in posicoes
+        assert len(rows) == 4
+        assert "Classificado" in situacoes
+        assert "Suplente" in situacoes
 
     def test_campos_corretos(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
@@ -152,6 +155,7 @@ class TestExtrairLinhas:
         assert primeiro["nota"] == "97,180"
         assert primeiro["ações afirmativas"] == "SIM"
         assert primeiro["escola publica"] == "SIM"
+        assert primeiro["situacao"] == "Classificado"
 
     def test_curso_espacado_normalizado(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
@@ -189,7 +193,7 @@ class TestExtrairLinhas:
         ):
             rows = _extrair_linhas(pdf_path)
 
-        assert len(rows) == 3
+        assert len(rows) == 4
 
     def test_sem_linhas_validas_retorna_lista_vazia(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
@@ -227,7 +231,7 @@ class TestExtrairLinhas:
         ):
             rows = _extrair_linhas(pdf_path)
 
-        assert len(rows) == 5  # 3 da primeira página + 2 da segunda
+        assert len(rows) == 6  # 4 da primeira página (3 classificados + 1 suplente) + 2 da segunda
 
 
 # ---------------------------------------------------------------------------
@@ -283,7 +287,7 @@ class TestSalvarCsv:
 
         assert (
             cabecalho
-            == "codigo_curso,curso,periodo,posição,nota,ações afirmativas,escola publica"
+            == "codigo_curso,curso,periodo,posição,situacao,nota,ações afirmativas,escola publica"
         )
 
     def test_encoding_utf8(self, tmp_path):
@@ -344,7 +348,7 @@ class TestPdfParaCsv:
             with pytest.raises(ValueError):
                 pdf_para_csv(pdf_path, tmp_path)
 
-    def test_csv_contem_apenas_classificados(self, tmp_path):
+    def test_csv_contem_classificados_e_suplentes(self, tmp_path):
         pdf_path = tmp_path / "lista.pdf"
         pdf_path.touch()
         output_dir = tmp_path / "output"
@@ -359,8 +363,8 @@ class TestPdfParaCsv:
         with open(csv_path, encoding="utf-8") as f:
             rows = list(csv.DictReader(f))
 
-        # PAGINA_EXEMPLO tem 3 classificados e 1 suplente
-        assert len(rows) == 3
+        # PAGINA_EXEMPLO tem 3 classificados e 1 suplente — todos devem aparecer
+        assert len(rows) == 4
 
     def test_nome_csv_igual_ao_pdf(self, tmp_path):
         pdf_path = tmp_path / "fatec_sp.pdf"
