@@ -1,0 +1,151 @@
+@charset "UTF-8";
+
+body{
+    background-color: rgb(159, 200, 253);
+    margin: 0px;
+    margin: auto;
+}
+
+body h1{
+    text-align: center;
+    margin: 30px;
+}
+
+body p{
+    text-align: center;
+    margin: 0px 0px 20px 0px;
+}
+
+header {
+    background-color: rgb(34, 24, 114);
+    border-radius: 0px 0px 5px 5px;
+    box-shadow: 0px 0px 10px black;
+    padding: 0px 0px 10px 0px;
+}
+
+header img{
+    margin: 5px 0px -10px 0px;
+}
+
+
+nav {
+    text-align: right;
+}
+
+
+nav > a {
+    text-align: right;
+    color: white;
+    margin-right: 20px;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+nav > a:hover{
+    text-decoration:underline rgb(121, 121, 121);
+}
+
+main{
+    background-color: white;
+    margin: auto;
+    max-width: 500px;
+    padding: 10px;
+    border-radius: 20px;
+    text-align: center;
+    box-shadow: 5px 5px 5px rgba(0, 0, 0, 0.395);
+}
+
+main h2{
+    font-size: 30px;
+}
+
+.input-group {
+  background: linear-gradient(90deg, #1f4c6b, #2d6f95);
+  padding: 15px;
+  border-radius: 10px;
+  color: white;
+  text-align: left;
+  margin-bottom: 20px;
+}
+
+.input-group input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 10px 0px 10px 0px;
+  border-radius: 6px;
+  border: none;
+}
+
+button {
+  background: #1f4c6b;
+  color: white;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  margin-bottom: 20px;
+}
+
+button:hover {
+  background: #2d6f95;
+}
+
+.resultados {
+  display: flex;
+  gap: 10px;
+}
+
+.box {
+  flex: 1;
+  background: #f1f1f1;
+  padding: 15px;
+  border-radius: 10px;
+  margin:auto
+}
+
+.box h3 {
+  margin-top: 10px;
+  font-size: 40px;
+  margin: auto;
+}
+
+.status.aprovado {
+  color:green;
+  font-weight: bold;
+  text-align: center;
+ 
+}
+
+.status.aprovado h3 {
+  font-size: 40px;
+  letter-spacing: 1px;
+}
+
+.status.reprovado {
+  color: red;
+  font-weight: bold;
+  text-align: center;
+}
+
+.status.reprovado h3 {
+  font-size: 40px;
+  letter-spacing: 1px;
+}
+
+
+footer{
+    background-color: rgb(34, 24, 114);
+    text-align: center;
+    border-radius: 5px 5px 0px 0px;
+    box-shadow: 0px 0px 5px black;
+    display: flex;
+    justify-content: space-between;
+    padding: 15px 40px;
+    margin-top: 50px;
+}
+
+
+footer p {
+    color: white;
+    margin-bottom: 0px;
+}
