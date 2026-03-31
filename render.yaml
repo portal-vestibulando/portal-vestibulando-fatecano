@@ -12,3 +12,5 @@ services:
         value: .onrender.com
       - key: DB_PATH
         value: /app/db.sqlite3
+      - key: DEBUG
+        value: "false"
