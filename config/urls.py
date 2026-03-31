@@ -18,10 +18,14 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.views.generic import RedirectView
-from core.views import validacao_dados
+from core.views import validacao_dados, inicio, calculadora, dicas, sobre
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("validacao/", validacao_dados, name="validacao_dados"),
-    path("", RedirectView.as_view(pattern_name="validacao_dados"), name="index"),
+    path("inicio/", inicio, name="inicio"),
+    path("calculadora/", calculadora, name="calculadora"),
+    path("dicas/", dicas, name="dicas"),
+    path("sobre/", sobre, name="sobre"),
+    path("", RedirectView.as_view(pattern_name="inicio"), name="index"),
 ]

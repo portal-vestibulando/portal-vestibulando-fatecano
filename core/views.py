@@ -1,6 +1,23 @@
 from django.shortcuts import render
 from .models import Fatec, CursoFatec
 
+
+def inicio(request):
+    return render(request, 'core/inicio.html')
+
+
+def calculadora(request):
+    return render(request, 'core/calculadora.html')
+
+
+def dicas(request):
+    return render(request, 'core/dicas.html')
+
+
+def sobre(request):
+    return render(request, 'core/sobre.html')
+
+
 def validacao_dados(request):
     fatecs = Fatec.objects.all().order_by('nome')
     selected_fatec_id = request.GET.get('fatec_id')

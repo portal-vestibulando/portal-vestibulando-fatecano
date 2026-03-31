@@ -20,10 +20,10 @@ class TestViews:
         )
 
     def test_index_redirect(self, client):
-        """Testa se a raiz redireciona para a tela de validação."""
+        """Testa se a raiz redireciona para a tela inicial."""
         response = client.get("/")
         assert response.status_code == 302
-        assert response.url == reverse("validacao_dados")
+        assert response.url == reverse("inicio")
 
     def test_validacao_view_status_code(self, client):
         """Testa se a tela de validação abre corretamente."""

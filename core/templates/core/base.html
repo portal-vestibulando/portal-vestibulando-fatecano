@@ -1,0 +1,30 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Portal do Fatecano{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="shortcut icon" href="{% static 'img/F3.png' %}" type="image/x-icon">
+</head>
+<body>
+    <header>
+        <img src="{% static 'img/favicon.ico' %}" alt="Fatec">
+        <nav>
+            <a href="{% url 'inicio' %}">Início</a>
+            <a href="{% url 'calculadora' %}">Calculadora</a>
+            <a href="{% url 'dicas' %}">Dicas</a>
+            <a href="{% url 'sobre' %}">Sobre</a>
+        </nav>
+    </header>
+
+    {% block content %}{% endblock %}
+
+    <footer>
+        <p>@ 2026 Portal do Fatecano Simplificado</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>
