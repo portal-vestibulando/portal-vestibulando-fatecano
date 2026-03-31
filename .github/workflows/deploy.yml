@@ -1,6 +1,7 @@
-name: Deploy to Render
+name: Deploy to OCI
 
 on:
+  workflow_dispatch:
   workflow_run:
     workflows: ["Django CI"]
     types: [completed]
@@ -8,10 +9,59 @@ on:
 
 jobs:
   deploy:
-    name: Deploy
+    name: Build & Deploy
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+
+    permissions:
+      contents: read
+      packages: write
 
     steps:
-      - name: Trigger Render Deploy
-        run: curl -X POST "${{ secrets.RENDER_DEPLOY_HOOK_URL }}"
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Set lowercase image name
+        run: echo "IMAGE=ghcr.io/$(echo '${{ github.repository }}' | tr '[:upper:]' '[:lower:]')" >> $GITHUB_ENV
+
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Docker image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ${{ env.IMAGE }}:latest
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1
+        env:
+          IMAGE: ${{ env.IMAGE }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GITHUB_ACTOR: ${{ github.actor }}
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          ALLOWED_HOSTS: ${{ secrets.ALLOWED_HOSTS }}
+        with:
+          host: ${{ secrets.OCI_HOST }}
+          username: ubuntu
+          key: ${{ secrets.OCI_SSH_PRIVATE_KEY }}
+          envs: IMAGE,GITHUB_TOKEN,GITHUB_ACTOR,SECRET_KEY,ALLOWED_HOSTS
+          script: |
+            echo "$GITHUB_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+            docker pull "$IMAGE:latest"
+            docker stop portal 2>/dev/null || true
+            docker rm portal 2>/dev/null || true
+            docker run -d \
+              --name portal \
+              --restart unless-stopped \
+              -p 8000:8000 \
+              -e DJANGO_SETTINGS_MODULE=config.settings.production \
+              -e SECRET_KEY="$SECRET_KEY" \
+              -e ALLOWED_HOSTS="$ALLOWED_HOSTS" \
+              -e DEBUG=false \
+              "$IMAGE:latest"
