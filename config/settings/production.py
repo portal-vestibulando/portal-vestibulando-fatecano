@@ -1,3 +1,5 @@
+import os
+
 from .base import *
 
 DEBUG = False
@@ -8,19 +10,14 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_BROWSER_XSS_FILTER = True
 
-# Configurações de Hospedagem (Render)
-ALLOWED_HOSTS = [
-    "portal-vestibulando-fatecano.onrender.com",
-    ".onrender.com",
+_allowed_hosts_env = os.environ.get("ALLOWED_HOSTS", "")
+ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(",") if h.strip()] or [
     "localhost",
     "127.0.0.1",
 ]
 
-# Necessário para Django 4.0+ em produção com HTTPS
-CSRF_TRUSTED_ORIGINS = [
-    "https://portal-vestibulando-fatecano.onrender.com",
-    "https://*.onrender.com",
-]
+_csrf_origins_env = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
+CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins_env.split(",") if o.strip()]
 
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
