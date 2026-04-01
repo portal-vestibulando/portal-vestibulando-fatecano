@@ -18,13 +18,13 @@ def sobre(request):
     return render(request, 'core/sobre.html')
 
 
-def validacao_dados(request):
+def dashboard(request):
     fatecs = Fatec.objects.all().order_by('nome')
     selected_fatec_id = request.GET.get('fatec_id')
-    
+
     selected_fatec = None
     cursos_fatec = []
-    
+
     if selected_fatec_id:
         selected_fatec = Fatec.objects.filter(id=selected_fatec_id).first()
         if selected_fatec:
@@ -35,4 +35,4 @@ def validacao_dados(request):
         'selected_fatec': selected_fatec,
         'cursos_fatec': cursos_fatec,
     }
-    return render(request, 'core/validacao_dados.html', context)
+    return render(request, 'core/dashboard.html', context)

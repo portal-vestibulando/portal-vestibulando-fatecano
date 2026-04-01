@@ -1,20 +1,11 @@
-<!DOCTYPE html>
-<html lang="pt-br">
-<head>
-    <meta charset="UTF-8">
-    <title>Validação de Dados Fatec</title>
-    <style>
-        body { font-family: sans-serif; margin: 20px; }
-        table { border-collapse: collapse; width: 100%; margin-bottom: 30px; }
-        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
-        th { background-color: #f4f4f4; }
-        .course-header { background-color: #e9ecef; font-weight: bold; font-size: 1.1em; }
-        .section-title { margin-top: 40px; border-bottom: 2px solid #333; padding-bottom: 5px; }
-    </style>
-</head>
-<body>
-    <h1>Validação de Dados por Unidade</h1>
-    
+{% extends 'core/base.html' %}
+
+{% block title %}Dashboard - Portal do Fatecano{% endblock %}
+
+{% block content %}
+<main style="margin: 20px;">
+    <h1>Dashboard</h1>
+
     <form method="get">
         <label for="fatec_id">Selecione a Fatec:</label>
         <select name="fatec_id" id="fatec_id" onchange="this.form.submit()">
@@ -28,17 +19,17 @@
     </form>
 
     {% if selected_fatec %}
-        <h2 class="section-title">Informações da Unidade: {{ selected_fatec.nome }}</h2>
+        <h2>Informações da Unidade: {{ selected_fatec.nome }}</h2>
         <p><strong>Código Unidade:</strong> {{ selected_fatec.codigo_unidade|default:"Não informado" }}</p>
         <p><strong>Cidade:</strong> {{ selected_fatec.cidade|default:"Não informada" }}</p>
 
         <h3>Cursos Oferecidos</h3>
         {% if cursos_fatec %}
             {% for curso_fatec in cursos_fatec %}
-                <div class="course-section">
-                    <h4 class="course-header">{{ curso_fatec.curso.nome }} ({{ curso_fatec.periodo }})</h4>
+                <div>
+                    <h4>{{ curso_fatec.curso.nome }} ({{ curso_fatec.periodo }})</h4>
                     <p><strong>Código do Curso:</strong> {{ curso_fatec.codigo_curso|default:"Não informado" }} | <strong>Ativo:</strong> {{ curso_fatec.ativo|yesno:"Sim,Não" }}</p>
-                    
+
                     <h5>Demandas Históricas</h5>
                     <table>
                         <thead>
@@ -96,5 +87,5 @@
             <p>Nenhum curso encontrado para esta unidade.</p>
         {% endif %}
     {% endif %}
-</body>
-</html>
+</main>
+{% endblock %}

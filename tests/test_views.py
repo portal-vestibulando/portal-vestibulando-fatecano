@@ -25,30 +25,30 @@ class TestViews:
         assert response.status_code == 302
         assert response.url == reverse("inicio")
 
-    def test_validacao_view_status_code(self, client):
-        """Testa se a tela de validação abre corretamente."""
-        url = reverse("validacao_dados")
+    def test_dashboard_view_status_code(self, client):
+        """Testa se a tela de dashboard abre corretamente."""
+        url = reverse("dashboard")
         response = client.get(url)
         assert response.status_code == 200
-        assert "Validação de Dados por Unidade" in response.content.decode("utf-8")
+        assert "Dashboard" in response.content.decode("utf-8")
         # Deve listar as Fatecs no select
         assert self.fatec1.nome in response.content.decode("utf-8")
         assert self.fatec2.nome in response.content.decode("utf-8")
 
-    def test_validacao_view_with_selected_fatec(self, client):
+    def test_dashboard_view_with_selected_fatec(self, client):
         """Testa se a tela exibe os dados de uma Fatec selecionada."""
-        url = reverse("validacao_dados")
+        url = reverse("dashboard")
         response = client.get(url, {"fatec_id": str(self.fatec1.id)})
-        
+
         assert response.status_code == 200
         content = response.content.decode("utf-8")
         assert f"Informações da Unidade: {self.fatec1.nome}" in content
         assert self.curso.nome in content
         assert "Código do Curso:</strong> 123" in content
 
-    def test_validacao_view_invalid_fatec_id(self, client):
+    def test_dashboard_view_invalid_fatec_id(self, client):
         """Testa se a view lida bem com um ID de Fatec inexistente."""
-        url = reverse("validacao_dados")
+        url = reverse("dashboard")
         response = client.get(url, {"fatec_id": 9999})
         
         assert response.status_code == 200
