@@ -7,20 +7,12 @@ on:
       - "**.py"
       - "requirements.txt"
       - "requirements-dev.txt"
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".github/ISSUE_TEMPLATE/**"
   pull_request:
     branches: ["main"]
     paths:
       - "**.py"
       - "requirements.txt"
       - "requirements-dev.txt"
-    paths-ignore:
-      - "docs/**"
-      - "**.md"
-      - ".github/ISSUE_TEMPLATE/**"
 
 jobs:
   build-and-test:
