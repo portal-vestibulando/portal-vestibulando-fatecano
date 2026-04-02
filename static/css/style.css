@@ -255,8 +255,45 @@ main.dashboard-main {
 .badge-blue { background: #e3f2fd; color: #1565c0; }
 .badge-green { background: #e8f5e9; color: #2e7d32; }
 
+.unit-info-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+.unit-info-details { font-size: 0.9rem; color: #666; }
+
 @media (max-width: 992px) {
     .charts-grid, .ranking-section, .course-tables-grid { grid-template-columns: 1fr; }
     .chart-container.full-width { grid-column: span 1; }
-    .dashboard-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .dashboard-header { flex-direction: column; align-items: stretch; gap: 20px; }
+    .dashboard-filters { flex-direction: column; gap: 15px; }
+    .filter-group select { min-width: 100%; }
+    .unit-info-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+}
+
+@media (max-width: 768px) {
+    header { padding: 10px 20px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+    nav { text-align: center; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+    nav > a { margin-right: 0; font-size: 0.9rem; }
+    
+    .stats-grid { flex-direction: column; gap: 15px; }
+    .stat-card { border-left-width: 4px; padding: 15px; }
+    .stat-value { font-size: 1.6rem; }
+    
+    .course-card-header { flex-direction: column; align-items: flex-start; gap: 10px; position: relative; padding-right: 40px; }
+    .course-card-header div { margin-left: 0 !important; padding-right: 0 !important; flex-wrap: wrap; gap: 10px !important; }
+    .course-card-header::after { position: absolute; right: 15px; top: 15px; }
+    
+    .table-responsive { overflow-x: auto; -webkit-overflow-scrolling: touch; margin-bottom: 15px; border: 1px solid #eee; border-radius: 8px; }
+    .data-table { min-width: 450px; font-size: 0.85rem; }
+    
+    .course-tables-grid { padding: 15px; }
+    
+    footer { flex-direction: column; gap: 10px; padding: 20px; }
+    footer p { margin-bottom: 0; }
+}
+
+@media (max-width: 480px) {
+    main.dashboard-main { padding: 0 10px; }
+    .stat-value { font-size: 1.4rem; }
+    .chart-container { padding: 15px 10px; }
+    .canvas-wrapper { height: 260px; }
+    .ranking-card { padding: 15px; }
+    .ranking-item { font-size: 0.9rem; }
 }
