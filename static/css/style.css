@@ -76,6 +76,7 @@ main h2 {
     border: none;
 }
 
+
 button {
     background: #1f4c6b;
     color: white;
@@ -119,6 +120,10 @@ button:hover {
     color: red;
     font-weight: bold;
     text-align: center;
+}
+
+.resultados {
+    display: none;
 }
 
 footer {
