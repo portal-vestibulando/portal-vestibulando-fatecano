@@ -1,0 +1,31 @@
+<div class="dashboard-header">
+    <h1 style="margin: 0; color: #1a73e8;">Dashboard de Demanda e Notas</h1>
+    
+    <form method="get" id="fatecForm" class="dashboard-filters">
+        <div class="filter-group">
+            <label for="fatec_id">Selecione a Fatec:</label>
+            <select name="fatec_id" id="fatec_id" onchange="const c = document.getElementById('curso_fatec_id'); if(c) c.value=''; this.form.submit()">
+                <option value="">-- Visão Geral (Todas) --</option>
+                {% for fatec in fatecs %}
+                    <option value="{{ fatec.id }}" {% if selected_fatec.id == fatec.id %}selected{% endif %}>
+                        {{ fatec.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        {% if selected_fatec %}
+        <div class="filter-group">
+            <label for="curso_fatec_id">Curso:</label>
+            <select name="curso_fatec_id" id="curso_fatec_id" onchange="this.form.submit()">
+                <option value="">-- Todos os Cursos --</option>
+                {% for cf in cursos_da_fatec %}
+                    <option value="{{ cf.id }}" {% if selected_curso_fatec.id == cf.id %}selected{% endif %}>
+                        {{ cf.curso.nome }} ({{ cf.periodo }})
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+        {% endif %}
+    </form>
+</div>

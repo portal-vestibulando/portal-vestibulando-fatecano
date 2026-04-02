@@ -1,91 +1,49 @@
 {% extends 'core/base.html' %}
+{% load static %}
 
 {% block title %}Dashboard - Portal do Fatecano{% endblock %}
 
 {% block content %}
-<main style="margin: 20px;">
-    <h1>Dashboard</h1>
+<main class="dashboard-main">
+    {% include 'core/includes/_dashboard_header.html' %}
 
-    <form method="get">
-        <label for="fatec_id">Selecione a Fatec:</label>
-        <select name="fatec_id" id="fatec_id" onchange="this.form.submit()">
-            <option value="">-- Selecione --</option>
-            {% for fatec in fatecs %}
-                <option value="{{ fatec.id }}" {% if selected_fatec.id == fatec.id %}selected{% endif %}>
-                    {{ fatec.nome }}
-                </option>
-            {% endfor %}
-        </select>
-    </form>
+    {% if not selected_fatec and top_cursos %}
+        {% include 'core/includes/_dashboard_rankings.html' %}
+    {% endif %}
+
+    {% if demanda_por_ano %}
+        <section class="chart-section">
+            <div class="chart-section-header">
+                <h2 style="color: #333; background: none; padding: 0; margin-top: 20px;">
+                    {% if selected_fatec %}
+                        {{ selected_fatec.nome }}
+                        {% if selected_fatec.cidade %}<small style="display: block; font-size: 0.5em; color: #666;">{{ selected_fatec.cidade }}</small>{% endif %}
+                    {% else %}
+                        Tendências Históricas — Todas as Fatecs
+                    {% endif %}
+                </h2>
+            </div>
+
+            {% include 'core/includes/_dashboard_stats_cards.html' %}
+            {% include 'core/includes/_dashboard_charts.html' %}
+        </section>
+    {% else %}
+        <div class="empty-state" style="text-align: center; padding: 50px; background: #f8f9fa; border-radius: 12px; color: #888;">
+            <p style="font-size: 1.2rem;">Nenhum dado de demanda encontrado para os filtros selecionados.</p>
+        </div>
+    {% endif %}
 
     {% if selected_fatec %}
-        <h2>Informações da Unidade: {{ selected_fatec.nome }}</h2>
-        <p><strong>Código Unidade:</strong> {{ selected_fatec.codigo_unidade|default:"Não informado" }}</p>
-        <p><strong>Cidade:</strong> {{ selected_fatec.cidade|default:"Não informada" }}</p>
-
-        <h3>Cursos Oferecidos</h3>
-        {% if cursos_fatec %}
-            {% for curso_fatec in cursos_fatec %}
-                <div>
-                    <h4>{{ curso_fatec.curso.nome }} ({{ curso_fatec.periodo }})</h4>
-                    <p><strong>Código do Curso:</strong> {{ curso_fatec.codigo_curso|default:"Não informado" }} | <strong>Ativo:</strong> {{ curso_fatec.ativo|yesno:"Sim,Não" }}</p>
-
-                    <h5>Demandas Históricas</h5>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Ano/Semestre</th>
-                                <th>Vagas</th>
-                                <th>Inscritos</th>
-                                <th>Demanda</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for demanda in curso_fatec.demandas.all|dictsortreversed:"ano" %}
-                                <tr>
-                                    <td>{{ demanda.ano }}/{{ demanda.semestre }}</td>
-                                    <td>{{ demanda.vagas }}</td>
-                                    <td>{{ demanda.inscritos }}</td>
-                                    <td>{{ demanda.demanda }}</td>
-                                </tr>
-                            {% empty %}
-                                <tr><td colspan="4">Nenhuma demanda registrada.</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-
-                    <h5>Notas de Corte / Classificados e Suplentes</h5>
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>Ano/Semestre</th>
-                                <th>Posição</th>
-                                <th>Situação</th>
-                                <th>Nota</th>
-                                <th>Afro</th>
-                                <th>Escola Pública</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            {% for nota in curso_fatec.notas_de_corte.all|dictsortreversed:"ano" %}
-                                <tr>
-                                    <td>{{ nota.ano }}/{{ nota.semestre }}</td>
-                                    <td>{{ nota.posicao }}</td>
-                                    <td>{{ nota.situacao }}</td>
-                                    <td>{{ nota.nota }}</td>
-                                    <td>{{ nota.afro|yesno:"Sim,Não" }}</td>
-                                    <td>{{ nota.escola_publica|yesno:"Sim,Não" }}</td>
-                                </tr>
-                            {% empty %}
-                                <tr><td colspan="6">Nenhuma nota de corte registrada.</td></tr>
-                            {% endfor %}
-                        </tbody>
-                    </table>
-                </div>
-            {% endfor %}
-        {% else %}
-            <p>Nenhum curso encontrado para esta unidade.</p>
-        {% endif %}
+        {% include 'core/includes/_dashboard_course_details.html' %}
     {% endif %}
 </main>
+{% endblock %}
+
+{% block scripts %}
+    {% if demanda_por_ano %}
+    {{ demanda_por_ano|json_script:"data-demanda" }}
+    {{ notas_comparacao|json_script:"data-notas" }}
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="{% static 'js/dashboard_charts.js' %}"></script>
+    {% endif %}
 {% endblock %}

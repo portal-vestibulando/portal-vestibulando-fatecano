@@ -1,0 +1,28 @@
+<section class="ranking-section">
+    <div class="ranking-card">
+        <h3 style="color: #d32f2f;">RANKING: CURSOS MAIS CONCORRIDOS</h3>
+        <ul class="ranking-list">
+            {% for item in top_cursos %}
+            <li class="ranking-item">
+                <div>
+                    <div style="font-weight: bold;">{{ item.curso_fatec.curso.nome }}</div>
+                    <small style="color: #666;">{{ item.curso_fatec.fatec.nome }}</small>
+                </div>
+                <span class="badge badge-red">{{ item.demanda|floatformat:2 }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+
+    <div class="ranking-card">
+        <h3 style="color: #1976d2;">FATECS: MAIOR DEMANDA MÉDIA</h3>
+        <ul class="ranking-list">
+            {% for item in top_fatecs %}
+            <li class="ranking-item">
+                <span style="font-weight: bold;">{{ item.curso_fatec__fatec__nome }}</span>
+                <span class="badge badge-blue">{{ item.media_demanda|floatformat:2 }}</span>
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+</section>

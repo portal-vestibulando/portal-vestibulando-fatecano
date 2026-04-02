@@ -1,0 +1,20 @@
+<div class="charts-grid">
+    <div class="chart-container">
+        <h3 class="chart-title">Evolução de Vagas vs Inscritos</h3>
+        <div class="canvas-wrapper"><canvas id="chartVagasInscritos"></canvas></div>
+    </div>
+    <div class="chart-container">
+        <h3 class="chart-title">Evolução da Demanda Média</h3>
+        <div class="canvas-wrapper"><canvas id="chartDemanda"></canvas></div>
+    </div>
+    <div class="chart-container full-width">
+        <h3 class="chart-title" id="notas-chart-title">
+            {% if selected_fatec %}
+                Notas de Corte por Curso — {{ periodo_notas }}
+            {% else %}
+                Top 10 Fatecs por Nota Média — {{ periodo_notas }}
+            {% endif %}
+        </h3>
+        <div class="canvas-wrapper"><canvas id="chartNotas"></canvas></div>
+    </div>
+</div>

@@ -1,5 +1,5 @@
 from django.shortcuts import render
-from .models import Fatec, CursoFatec
+from .models import Fatec, CursoFatec, Demanda, NotaCorte
 
 
 def inicio(request):
@@ -19,20 +19,65 @@ def sobre(request):
 
 
 def dashboard(request):
-    fatecs = Fatec.objects.all().order_by('nome')
     selected_fatec_id = request.GET.get('fatec_id')
+    selected_curso_fatec_id = request.GET.get('curso_fatec_id')
 
-    selected_fatec = None
-    cursos_fatec = []
+    fatecs = Fatec.objects.all().order_by('nome')
+    selected_fatec = Fatec.objects.filter(id=selected_fatec_id).first() if selected_fatec_id else None
+    
+    cursos_da_fatec = []
+    selected_curso_fatec = None
+    display_cursos = []
 
-    if selected_fatec_id:
-        selected_fatec = Fatec.objects.filter(id=selected_fatec_id).first()
-        if selected_fatec:
-            cursos_fatec = CursoFatec.objects.filter(fatec=selected_fatec).select_related('curso').prefetch_related('demandas', 'notas_de_corte')
+    if selected_fatec:
+        cursos_da_fatec = CursoFatec.objects.filter(fatec=selected_fatec).select_related('curso').order_by('curso__nome', 'periodo')
+        if selected_curso_fatec_id:
+            selected_curso_fatec = cursos_da_fatec.filter(id=selected_curso_fatec_id).first()
+            if not selected_curso_fatec:
+                display_cursos = CursoFatec.objects.none()
+            else:
+                display_cursos = [selected_curso_fatec]
+        else:
+            display_cursos = cursos_da_fatec.prefetch_related('demandas', 'notas_de_corte')
+
+    top_cursos, top_fatecs = [], []
+    ultima_demanda = Demanda.objects.order_by('-ano', '-semestre').first()
+    if not selected_fatec and ultima_demanda:
+        top_cursos = Demanda.objects.top_cursos(ultima_demanda.ano, ultima_demanda.semestre)
+        top_fatecs = Demanda.objects.top_fatecs(ultima_demanda.ano, ultima_demanda.semestre)
+
+    qs_demanda = Demanda.objects.all()
+    if selected_fatec:
+        if selected_curso_fatec:
+            qs_demanda = qs_demanda.filter(curso_fatec=selected_curso_fatec)
+        elif selected_curso_fatec_id:
+            qs_demanda = qs_demanda.none()
+        else:
+            qs_demanda = qs_demanda.filter(curso_fatec__fatec=selected_fatec)
+    
+    demanda_por_ano = list(qs_demanda.stats_por_ano())
+    ultimo_periodo = qs_demanda.stats_ultimo_semestre()
+
+    ultima_nota = NotaCorte.objects.order_by('-ano', '-semestre').first()
+    notas_comparacao = []
+    periodo_notas = None
+    if ultima_nota:
+        periodo_notas = f"{ultima_nota.ano}/{ultima_nota.semestre}"
+        notas_comparacao = list(NotaCorte.objects.comparacao_atual(
+            ultima_nota.ano, ultima_nota.semestre, selected_fatec
+        ))
 
     context = {
         'fatecs': fatecs,
+        'cursos_da_fatec': cursos_da_fatec,
         'selected_fatec': selected_fatec,
-        'cursos_fatec': cursos_fatec,
+        'selected_curso_fatec': selected_curso_fatec,
+        'cursos_fatec': display_cursos,
+        'top_cursos': top_cursos,
+        'top_fatecs': top_fatecs,
+        'demanda_por_ano': demanda_por_ano,
+        'ultimo_periodo': ultimo_periodo,
+        'notas_comparacao': notas_comparacao,
+        'periodo_notas': periodo_notas,
     }
     return render(request, 'core/dashboard.html', context)

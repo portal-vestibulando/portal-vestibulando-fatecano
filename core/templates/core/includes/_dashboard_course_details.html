@@ -1,0 +1,94 @@
+<section style="margin-top: 50px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <h2 style="margin: 0;">Informações da Unidade: {{ selected_fatec.nome }}</h2>
+        <div style="font-size: 0.9rem; color: #666;">
+            <strong>Unidade:</strong> {{ selected_fatec.codigo_unidade|default:"—" }} | 
+            <strong>Cidade:</strong> {{ selected_fatec.cidade|default:"—" }}
+        </div>
+    </div>
+
+    {% if cursos_fatec %}
+        {% for curso_fatec in cursos_fatec %}
+            <article class="course-card {% if selected_curso_fatec %}expanded{% endif %}" onclick="this.classList.toggle('expanded')">
+                <div class="course-card-header">
+                    <h3 style="margin: 0; color: #333; flex-shrink: 0;">{{ curso_fatec.curso.nome }} <span style="font-weight: normal; color: #888; font-size: 0.9rem;">({{ curso_fatec.periodo }})</span></h3>
+                    
+                    <div style="display: flex; gap: 20px; align-items: center; margin-left: auto; padding-right: 25px;">
+                        {% if not curso_fatec.notas_de_corte.all %}
+                            <span style="font-size: 0.7rem; color: #999; border: 1px solid #ddd; padding: 2px 8px; border-radius: 4px; font-weight: bold; background: #fff;">SEM NOTA DE CORTE</span>
+                        {% endif %}
+                        {% if curso_fatec.codigo_curso %}
+                            <span style="font-size: 0.8rem; color: #666; white-space: nowrap;"><strong>Código:</strong> {{ curso_fatec.codigo_curso }}</span>
+                        {% endif %}
+                        <span class="badge {% if curso_fatec.ativo %}badge-green{% else %}badge-red{% endif %}" style="min-width: 70px; text-align: center;">
+                            {{ curso_fatec.ativo|yesno:"ATIVO,INATIVO" }}
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="course-content">
+                    <div class="course-tables-grid">
+                        <div>
+                            <h4 style="margin-top: 0; font-size: 1rem; color: #1a73e8; border-left: 3px solid #1a73e8; padding-left: 10px;">Histórico de Demanda</h4>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ano/Sem</th>
+                                        <th>Vagas</th>
+                                        <th>Inscritos</th>
+                                        <th>Demanda</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for demanda in curso_fatec.demandas.all|dictsortreversed:"ano" %}
+                                        <tr>
+                                            <td>{{ demanda.ano }}/{{ demanda.semestre }}</td>
+                                            <td>{{ demanda.vagas }}</td>
+                                            <td>{{ demanda.inscritos }}</td>
+                                            <td style="font-weight: bold;">{{ demanda.demanda|floatformat:2 }}</td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr><td colspan="4" style="padding: 15px; color: #999; text-align: center;">Sem dados de demanda.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div>
+                            <h4 style="margin-top: 0; font-size: 1rem; color: #e65100; border-left: 3px solid #e65100; padding-left: 10px;">Notas de Corte</h4>
+                            <table class="data-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ano/Sem</th>
+                                        <th>Nota</th>
+                                        <th>Pos.</th>
+                                        <th>Situação</th>
+                                        <th>Bônus</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for nota in curso_fatec.notas_de_corte.all|dictsortreversed:"ano" %}
+                                        <tr>
+                                            <td>{{ nota.ano }}/{{ nota.semestre }}</td>
+                                            <td style="font-weight: bold; color: #e65100;">{{ nota.nota }}</td>
+                                            <td>#{{ nota.posicao }}</td>
+                                            <td><span style="font-size: 0.8rem;">{{ nota.situacao }}</span></td>
+                                            <td>
+                                                {% if nota.afro %}<span title="Afro" style="background: #eee; padding: 2px 4px; border-radius: 3px;">A</span>{% endif %}
+                                                {% if nota.escola_publica %}<span title="Escola Pública" style="background: #eee; padding: 2px 4px; border-radius: 3px;">P</span>{% endif %}
+                                            </td>
+                                        </tr>
+                                    {% empty %}
+                                        <tr><td colspan="5" style="padding: 20px; color: #b71c1c; text-align: center; background: #fff5f5; font-weight: bold;">INFO: Sem nota de corte registrada para este curso.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </article>
+        {% endfor %}
+    {% else %}
+        <p style="background: #f8f9fa; padding: 20px; border-radius: 8px; text-align: center; color: #666;">Nenhum curso encontrado para esta unidade.</p>
+    {% endif %}
+</section>
