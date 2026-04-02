@@ -24,7 +24,8 @@ O projeto foi estruturado utilizando as seguintes tecnologias:
 * **Framework Web:** Django
 * **Extração de Dados (ETL):** Python
 * **Banco de Dados:** SQLite
-* **Front-end:** HTML5, CSS3 
+* **Front-end:** HTML5, CSS3, Chart.js (gráficos interativos)
+* **Testes:** pytest + pytest-django
 * **Controle de Versão:** Git e GitHub
 
 ---
@@ -57,5 +58,9 @@ Issues para criação dos cards
 Arquitetura do Sistema em: [Docs/architeture.md](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/blob/main/docs/architecture.md)
 
 ## 🚀 Funções Atuais
-- **Tela Temporaria de Validação de Dados (`/`)**: Interface para consulta rápida de todas as unidades, cursos, demandas históricas e notas de corte (Classificados) já importados.
+- **Início (`/`)**: Página inicial do portal.
+- **Calculadora (`/calculadora/`)**: Simulação de aprovação com base na nota do candidato.
+- **Dashboard (`/dashboard/`)**: Painel analítico com gráficos interativos de demanda histórica por ano, ranking de cursos e Fatecs mais concorridos, cards com dados do período mais recente e detalhamento por curso e unidade. Filtrável por Fatec e curso.
+- **Dicas (`/dicas/`)**: Orientações para o vestibulando.
+- **Sobre (`/sobre/`)**: Informações sobre o projeto.
 - **Painel Admin (`/admin`)**: Interface completa para gerenciamento manual de todas as entidades.

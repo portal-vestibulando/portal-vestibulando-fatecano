@@ -149,12 +149,16 @@ docker compose down
 
 ## Acessando o Sistema
 
-Após iniciar o servidor, a página inicial (`/`) redirecionará você para a **Tela de Validação de Dados**:
+Após iniciar o servidor, a raiz (`/`) redireciona para a página de início:
 
 | Rota | Descrição |
 |---|---|
-| http://localhost:8000/ | Redireciona para a tela de validação. |
-| http://localhost:8000/validacao/ | Tela de validação de dados por unidade (Tabelas HTML). |
+| http://localhost:8000/ | Redireciona para o Início. |
+| http://localhost:8000/inicio/ | Página inicial do portal. |
+| http://localhost:8000/dashboard/ | Dashboard com gráficos de demanda histórica e rankings. |
+| http://localhost:8000/calculadora/ | Calculadora de probabilidade de aprovação. |
+| http://localhost:8000/dicas/ | Dicas para o vestibulando. |
+| http://localhost:8000/sobre/ | Sobre o projeto. |
 | http://localhost:8000/admin | Painel de Admin do Django para gerenciar registros do banco de dados. |
 
 ### Configurando o Acesso ao Admin

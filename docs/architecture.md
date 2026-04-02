@@ -148,3 +148,83 @@ CursoFatec.objects.get(
 # Todos os lugares onde ADS é oferecido no estado
 Curso.objects.get(nome="Análise e Desenvolvimento de Sistemas").fatecs.filter(ativo=True)
 ```
+
+## QuerySets Customizados
+
+`Demanda` e `NotaCorte` possuem `QuerySet` customizados (`DemandaQuerySet` e `NotaCorteQuerySet`) que encapsulam as agregações usadas pelo dashboard.
+
+### `DemandaQuerySet`
+
+| Método | Descrição |
+|---|---|
+| `stats_por_ano()` | Agrupa por `ano`, somando vagas e inscritos e calculando a demanda média. Usado nos gráficos históricos. |
+| `stats_ultimo_semestre()` | Retorna as estatísticas agregadas do período mais recente (`ano` + `semestre`). Usado nos cards de resumo do dashboard. |
+| `top_cursos(ano, semestre, limit=10)` | Retorna os cursos mais concorridos em um período específico. |
+| `top_fatecs(ano, semestre, limit=10)` | Retorna as Fatecs com maior demanda média em um período. |
+
+```python
+# Estatísticas anuais de uma Fatec para o gráfico
+Demanda.objects.filter(curso_fatec__fatec=fatec).stats_por_ano()
+
+# Dados do período mais recente para os cards
+Demanda.objects.stats_ultimo_semestre()
+
+# Top 10 cursos mais concorridos no último vestibular
+Demanda.objects.top_cursos(ano=2026, semestre=1)
+```
+
+### `NotaCorteQuerySet`
+
+| Método | Descrição |
+|---|---|
+| `comparacao_atual(ano, semestre, selected_fatec=None, limit=10)` | Retorna a nota média por curso (se fatec selecionada) ou por Fatec (visão geral), limitado a `limit` resultados. Usado no gráfico de notas de corte do dashboard. |
+
+```python
+# Notas médias por curso de uma Fatec em 2026/1
+NotaCorte.objects.comparacao_atual(ano=2026, semestre=1, selected_fatec=fatec)
+
+# Top 10 Fatecs por nota média em 2026/1 (visão geral)
+NotaCorte.objects.comparacao_atual(ano=2026, semestre=1)
+```
+
+## Dashboard
+
+A view `dashboard` em `core/views.py` consome os QuerySets customizados e passa os dados ao template em dois formatos:
+
+- **`demanda_por_ano`** (lista de dicts) — serializado via tag `{{ demanda_por_ano|json_script:"data-demanda" }}` e consumido pelo `static/js/dashboard_charts.js` para renderizar os gráficos Chart.js.
+- **`ultimo_periodo`** (dict) — dados do semestre mais recente, usado diretamente nos cards de resumo do template.
+
+O template principal (`core/templates/core/dashboard.html`) é composto por includes em `core/templates/core/includes/`:
+
+| Arquivo | Conteúdo |
+|---|---|
+| `_dashboard_header.html` | Formulário de filtro (Fatec + Curso) |
+| `_dashboard_rankings.html` | Rankings de cursos e Fatecs (visão geral) |
+| `_dashboard_stats_cards.html` | Cards com dados do último semestre |
+| `_dashboard_charts.html` | Elementos `<canvas>` dos três gráficos |
+| `_dashboard_course_details.html` | Tabelas de demanda e notas por curso |
+
+## Testes
+
+Todos os testes ficam em `tests/` e rodam via `pytest` (configurado em `pytest.ini`):
+
+| Arquivo | Cobertura |
+|---|---|
+| `tests/test_models.py` | Models e QuerySets (`DemandaQuerySet`, `NotaCorteQuerySet`) |
+| `tests/test_views.py` | Views HTTP, contexto e filtragem do dashboard |
+| `tests/test_dashboard_filters.py` | Isolamento de dados por Fatec e curso |
+| `tests/test_dashboard_logic.py` | Lógica de aggregação e rankings |
+| `tests/test_calculadora.py` | Calculadora de aprovação |
+| `tests/test_load_data.py` | Comando de importação de dados |
+| `tests/test_classificados_pdf_para_csv.py` | Script de extração de PDFs |
+| `tests/test_demanda_html_para_csv_por_unidade.py` | Script de extração de HTML |
+
+Helpers compartilhados (criação de objetos de teste) ficam em `tests/conftest.py`.
+
+```bash
+# Rodar todos os testes
+python -m pytest
+
+# Rodar com output detalhado
+python -m pytest -v
+```
