@@ -63,8 +63,13 @@ def api_calculadora(request):
     turno = (body.get("turno") or "").strip()
     nota_raw = body.get("nota")
 
-    if not fatec or not curso or not turno:
-        return JsonResponse({"erro": "Preencha todos os campos: Fatec, Curso e Período."}, status=400)
+    # Tratamento caso o frontend envie os placeholders literais
+    if fatec.startswith("—") or fatec.startswith("--"):
+        fatec = ""
+    if curso.startswith("—") or curso.startswith("--"):
+        curso = ""
+    if turno.startswith("—") or turno.startswith("--"):
+        turno = ""
 
     try:
         nota = float(nota_raw)

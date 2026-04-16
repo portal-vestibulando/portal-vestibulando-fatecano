@@ -801,3 +801,55 @@ body {
 .calc-historico-table tbody tr:last-child td {
     border-bottom: none;
 }
+
+/* ---------- Estilos Dinâmicos (Dashboard Hierárquico) ---------- */
+.calc-list-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 0.75rem;
+}
+
+.calc-text-success { color: var(--color-success); }
+.calc-text-danger  { color: var(--color-danger); }
+
+.calc-simple-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.calc-simple-item {
+    background: var(--color-surface-white);
+    border: 1px solid var(--color-outline-variant);
+    padding: 0.75rem 1rem;
+    border-radius: var(--radius-lg);
+    font-size: 0.9rem;
+    line-height: 1.4;
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.calc-simple-item:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+.calc-simple-item strong {
+    color: var(--color-on-surface);
+    font-weight: 700;
+}
+
+.calc-simple-item small {
+    display: block;
+    margin-top: 0.2rem;
+    color: var(--color-secondary);
+    font-size: 0.75rem;
+}
+
+.calc-simple-item.approved {
+    border-left: 4px solid var(--color-success);
+}
+.calc-simple-item.reproved {
+    border-left: 4px solid var(--color-danger);
+}

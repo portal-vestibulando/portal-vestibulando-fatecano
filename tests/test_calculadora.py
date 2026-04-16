@@ -253,5 +253,36 @@ class TestSimularAprovacao:
         resultado = simular_aprovacao("paulo", "análise", "noite", 70.0)
         assert resultado["status_texto"] == "APROVADO"
 
+@pytest.mark.django_db
+class TestSimularAprovacaoHierarquica:
+    def setup_method(self):
+        self.fatec = Fatec.objects.create(nome="Fatec Bauru")
+        self.curso1 = Curso.objects.create(nome="Jogos Digitais")
+        self.curso2 = Curso.objects.create(nome="Sistemas")
+        self.cf1 = CursoFatec.objects.create(fatec=self.fatec, curso=self.curso1, periodo="Noite", ativo=True)
+        self.cf2 = CursoFatec.objects.create(fatec=self.fatec, curso=self.curso2, periodo="Manhã", ativo=True)
+        
+        NotaCorte.objects.create(curso_fatec=self.cf1, ano=2026, semestre=1, posicao=1, situacao="Classificado", nota=80.0)
+        NotaCorte.objects.create(curso_fatec=self.cf2, ano=2026, semestre=1, posicao=1, situacao="Classificado", nota=60.0)
+        
+    def test_geral(self):
+        res = simular_aprovacao("", "", "", 70.0)
+        assert res["tipo_analise"] == "geral"
+        assert res["taxa_sucesso"] == 50.0 # 1 aprova, 1 reprova
+        assert len(res["aprovados_top"]) == 1
+        assert len(res["reprovados_quase"]) == 1
+
+    def test_fatec(self):
+        res = simular_aprovacao("Bauru", "", "", 70.0)
+        assert res["tipo_analise"] == "fatec"
+        assert res["fatec_nome"] == "Fatec Bauru"
+        assert len(res["aprovados"]) == 1
+        assert len(res["reprovados"]) == 1
+
+    def test_curso(self):
+        res = simular_aprovacao("Bauru", "Jogos", "", 70.0)
+        assert res["tipo_analise"] == "curso"
+        assert len(res["turnos"]) == 1
+        assert res["turnos"][0]["status"] == "reprovado"
 
 

@@ -8,7 +8,7 @@
         </div>
         <div class="calc-result-placeholder">
             <h3>Resultado da Simulação</h3>
-            <p>Preencha os campos ao lado para processar sua nota e comparar com a nota de corte.</p>
+            <p>Preencha os campos e solicite uma verificação de aprovação. Você pode buscar o resultado geral ou específico por período.</p>
         </div>
         <div class="calc-result-skeleton" aria-hidden="true">
             <div class="calc-skeleton-bar" style="width:100%"></div>
@@ -17,35 +17,9 @@
         </div>
     </div>
 
-    <!-- Resultado real (injetado via JS após consulta à API) -->
+    <!-- Container Dinâmico montado via JS -->
     <div id="result-real" class="calc-result-real">
-        <div class="calc-result-card">
-            <p class="calc-result-card-label">Sua Nota Final</p>
-            <p class="calc-result-card-value" id="result-nota-final">—</p>
-        </div>
-        <div class="calc-result-card">
-            <p class="calc-result-card-label">Nota de Corte (período mais recente)</p>
-            <p class="calc-result-card-value" id="result-nota-corte">—</p>
-        </div>
-        <div class="calc-result-status" id="result-status">
-            <p class="calc-result-status-label">Status</p>
-            <p class="calc-result-status-value" id="result-status-value">—</p>
-        </div>
-
-        <!-- Histórico de cortes por semestre (populado pelo JS) -->
-        <div id="result-historico" class="calc-historico" style="display:none;">
-            <p class="calc-historico-title">Histórico de Notas de Corte</p>
-            <table class="calc-historico-table">
-                <thead>
-                    <tr>
-                        <th>Período</th>
-                        <th>Corte</th>
-                        <th>Suplente</th>
-                    </tr>
-                </thead>
-                <tbody id="result-historico-body"></tbody>
-            </table>
-        </div>
+        <div id="resultado-dinamico"></div>
     </div>
 
 </div><!-- /calc-result-panel -->

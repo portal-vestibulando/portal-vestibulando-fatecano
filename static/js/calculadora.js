@@ -86,6 +86,24 @@ function esconderResultado() {
     elResultReal.classList.remove("visible");
 }
 
+function atualizarBotao() {
+    const fatec = elFatec.value ? elFatec.options[elFatec.selectedIndex].text : "";
+    const curso = elCurso.value ? elCurso.options[elCurso.selectedIndex].text : "";
+    const periodo = elPeriodo.value;
+    
+    if (!fatec) {
+        elBtn.textContent = "Verificar Aprovação Geral";
+    } else if (!curso) {
+        elBtn.textContent = `Verificar em ${fatec}`;
+    } else if (!periodo) {
+        elBtn.textContent = `Verificar Curso`;
+    } else {
+        elBtn.textContent = "Verificar Específico";
+    }
+}
+// Inicializa o botão na carga
+atualizarBotao();
+
 // ---------- Fórmulas do Anexo II ----------
 function calcularP(npc)              { return (100 * npc) / 60; }
 function calcularN(p, enem)          { return (enem !== null && enem > p) ? ((4*p + enem) / 5) : p; }
@@ -117,8 +135,17 @@ function atualizarPreview() {
 
     if (!npcOk || !redOk) {
         elPreview.classList.remove("visible");
+        elFatec.disabled = true;
+        elCurso.disabled = true;
+        elPeriodo.disabled = true;
+        elBtn.disabled = true;
         return;
     }
+
+    elFatec.disabled = false;
+    elCurso.disabled = false;
+    elPeriodo.disabled = false;
+    elBtn.disabled = false;
 
     const enemFinal = (enem !== null && !isNaN(enem) && enem >= 0 && enem <= 100) ? enem : null;
     const p   = calcularP(npc);
@@ -166,6 +193,9 @@ elUsaEnem.addEventListener("change", function () {
     el.addEventListener(evt, atualizarPreview);
 });
 
+// Inicialização de estado
+atualizarPreview();
+
 // ---------- Selects Fatec / Curso / Período ----------
 elFatec.addEventListener("change", function () {
     const fatecId = this.value;
@@ -175,7 +205,10 @@ elFatec.addEventListener("change", function () {
     elGrupoPeriodo.style.display = "none";
     esconderResultado();
 
-    if (!fatecId) return;
+    if (!fatecId) {
+        atualizarBotao();
+        return;
+    }
 
     fetch(URL_CURSOS + "?fatec_id=" + fatecId)
         .then(r => r.json())
@@ -188,6 +221,7 @@ elFatec.addEventListener("change", function () {
                 elCurso.appendChild(opt);
             });
             elGrupoCurso.style.display = "";
+            atualizarBotao();
         });
 });
 
@@ -198,7 +232,10 @@ elCurso.addEventListener("change", function () {
     elGrupoPeriodo.style.display = "none";
     esconderResultado();
 
-    if (!cursoId) return;
+    if (!cursoId) {
+        atualizarBotao();
+        return;
+    }
 
     fetch(`${URL_PERIODOS}?fatec_id=${fatecId}&curso_id=${cursoId}`)
         .then(r => r.json())
@@ -217,10 +254,14 @@ elCurso.addEventListener("change", function () {
                 });
             }
             elGrupoPeriodo.style.display = "";
+            atualizarBotao();
         });
 });
 
-elPeriodo.addEventListener("change", esconderResultado);
+elPeriodo.addEventListener("change", () => {
+    esconderResultado();
+    atualizarBotao();
+});
 
 // ---------- Submit / Verificar ----------
 elBtn.addEventListener("click", verificarNota);
@@ -240,9 +281,6 @@ function verificarNota() {
     }
     if (enem !== null && (isNaN(enem) || enem < 0 || enem > 100)) {
         return showErro("A nota do ENEM deve ser entre 0 e 100.");
-    }
-    if (!elFatec.value || !elCurso.value || !elPeriodo.value) {
-        return showErro("Selecione a Fatec, o curso e o período antes de verificar.");
     }
 
     const enemFinal = (enem !== null && !isNaN(enem)) ? enem : null;
@@ -273,40 +311,142 @@ function verificarNota() {
             return showErro(data.erro || "Erro ao consultar o servidor.");
         }
 
-        elResultNotaFinal.textContent  = nfc.toFixed(2);
-        elResultNotaCorte.textContent  = data.nota_corte_exibicao;
-        elResultStatusValue.textContent = data.status_texto;
-
-        elResultStatus.className = "calc-result-status status-" + data.classe_cor;
-        
-        // Renderiza histórico e atualiza texto da nota de corte
-        if (data.historico_cortes && data.historico_cortes.length > 0) {
-            const labelCorte = elResultNotaCorte.previousElementSibling;
-            if (labelCorte) {
-                labelCorte.textContent = `Nota de Corte (${data.historico_cortes[0].periodo})`;
+        const container = document.getElementById("resultado-dinamico");
+        if (container) {
+            container.innerHTML = "";
+            switch(data.tipo_analise) {
+                case "geral": renderGeral(container, data, nfc); break;
+                case "fatec": renderFatec(container, data, nfc); break;
+                case "curso": renderCurso(container, data, nfc); break;
+                case "especifico": renderEspecifico(container, data, nfc); break;
             }
-
-            elResultHistoricoBody.innerHTML = "";
-            data.historico_cortes.forEach(h => {
-                const tr = document.createElement("tr");
-                const tdP = document.createElement("td"); tdP.textContent = h.periodo;
-                const tdC = document.createElement("td"); tdC.textContent = h.nota_corte !== null ? h.nota_corte.toFixed(2) : "-";
-                const tdS = document.createElement("td"); tdS.textContent = h.nota_suplente !== null ? h.nota_suplente.toFixed(2) : "-";
-                tr.appendChild(tdP);
-                tr.appendChild(tdC);
-                tr.appendChild(tdS);
-                elResultHistoricoBody.appendChild(tr);
-            });
-            elResultHistorico.style.display = "block";
-        } else {
-            elResultHistorico.style.display = "none";
         }
-
+        
         elResultReal.classList.add("visible");
     })
     .catch(() => showErro("Erro de conexão. Tente novamente."))
     .finally(() => {
         elBtn.disabled    = false;
-        elBtn.textContent = "Verificar Aprovação";
+        atualizarBotao();
     });
+}
+
+// ==========================================
+// RENDERIZADORES DE RESULTADO
+// ==========================================
+
+function renderEspecifico(container, data, nfc) {
+    container.innerHTML = `
+        <div class="calc-result-card">
+            <p class="calc-result-card-label">Sua Nota Final</p>
+            <p class="calc-result-card-value">${nfc.toFixed(2)}</p>
+        </div>
+        <div class="calc-result-card">
+            <p class="calc-result-card-label">Nota de Corte (${data.historico_cortes[0].periodo})</p>
+            <p class="calc-result-card-value">${data.nota_corte_exibicao}</p>
+        </div>
+        <div class="calc-result-status status-${data.classe_cor}" id="result-status">
+            <p class="calc-result-status-label">Status</p>
+            <p class="calc-result-status-value">${data.status_texto}</p>
+        </div>
+        <div class="calc-historico" style="display: block;">
+            <p class="calc-historico-title">Histórico de Notas de Corte</p>
+            <table class="calc-historico-table">
+                <thead><tr><th>Período</th><th>Corte</th><th>Suplente</th></tr></thead>
+                <tbody>
+                    ${data.historico_cortes.map(h => `
+                        <tr>
+                            <td>${h.periodo}</td>
+                            <td>${h.nota_corte !== null ? h.nota_corte.toFixed(2) : '-'}</td>
+                            <td>${h.nota_suplente !== null ? h.nota_suplente.toFixed(2) : '-'}</td>
+                        </tr>
+                    `).join('')}
+                </tbody>
+            </table>
+        </div>
+    `;
+}
+
+function renderGeral(container, data, nfc) {
+    container.innerHTML = `
+        <div class="calc-result-status status-aprovado">
+            <p class="calc-result-status-label">Aprovação Global Estimada</p>
+            <p class="calc-result-status-value">${data.taxa_sucesso}%</p>
+        </div>
+        <p style="font-size: 0.85rem; color: var(--color-secondary); margin-bottom: 1rem;">
+            Você passaria em ${Math.round((data.taxa_sucesso/100)*data.total_cursos)} dos ${data.total_cursos} oferecidos.
+        </p>
+
+        <h4 class="calc-list-title calc-text-success">✅ Top Cursos com Folga</h4>
+        <div class="calc-simple-list">
+            ${data.aprovados_top.map(c => `
+                <div class="calc-simple-item approved">
+                    <strong>${c.curso}</strong> (${c.turno})<br>
+                    <small>${c.fatec} — Sobrou ${c.margem} pts</small>
+                </div>
+            `).join('')}
+        </div>
+
+        <h4 class="calc-list-title calc-text-danger" style="margin-top: 1.5rem">❌ Quase Lá (Menor Margem)</h4>
+        <div class="calc-simple-list">
+            ${data.reprovados_quase.map(c => `
+                <div class="calc-simple-item reproved">
+                    <strong>${c.curso}</strong> (${c.turno})<br>
+                    <small>${c.fatec} — Faltou ${Math.abs(c.margem).toFixed(2)} pts</small>
+                </div>
+            `).join('')}
+        </div>
+    `;
+}
+
+function renderFatec(container, data, nfc) {
+    const aprovadosCount = data.aprovados.length;
+    const total = data.aprovados.length + data.reprovados.length;
+    
+    let html = `
+        <h3 style="margin-bottom: 1rem; font-size: 1.1rem">${data.fatec_nome}</h3>
+        <p style="font-size: 0.85rem; color: var(--color-secondary); margin-bottom: 1.5rem;">
+            Sua nota <b>${nfc.toFixed(2)}</b> aprova em ${aprovadosCount} de ${total} cursos disponíveis.
+        </p>
+    `;
+
+    if (aprovadosCount > 0) {
+        html += `<h4 class="calc-list-title calc-text-success">Aprovado:</h4><div class="calc-simple-list">`;
+        html += data.aprovados.map(c => `
+            <div class="calc-simple-item approved">
+                <strong>${c.curso}</strong> (${c.turno})
+            </div>
+        `).join('');
+        html += `</div>`;
+    }
+
+    if (data.reprovados.length > 0) {
+        html += `<h4 class="calc-list-title calc-text-danger" style="margin-top: 1.5rem">Reprovado:</h4><div class="calc-simple-list">`;
+        html += data.reprovados.map(c => `
+            <div class="calc-simple-item reproved">
+                <strong>${c.curso}</strong> (${c.turno})
+            </div>
+        `).join('');
+        html += `</div>`;
+    }
+    container.innerHTML = html;
+}
+
+function renderCurso(container, data, nfc) {
+    container.innerHTML = `
+        <h3 style="margin-bottom: 0.5rem; font-size: 1.1rem">${data.curso_nome}</h3>
+        <p style="font-size: 0.85rem; color: var(--color-secondary); margin-bottom: 1.5rem;">${data.fatec_nome}</p>
+        
+        <div class="calc-simple-list">
+            ${data.turnos.map(t => `
+                <div class="calc-simple-item ${t.status === 'aprovado' ? 'approved' : 'reproved'}">
+                    <div style="display:flex; justify-content:space-between">
+                        <strong>Turno: ${t.turno}</strong>
+                        <span>${t.status === 'aprovado' ? 'APROVADO' : 'REPROVADO'}</span>
+                    </div>
+                    <small>Corte: ${t.nota_corte}</small>
+                </div>
+            `).join('')}
+        </div>
+    `;
 }

@@ -305,14 +305,13 @@ class TestApiCalculadora:
 
     # --- validação de campos ---
 
-    def test_campo_fatec_vazio_retorna_400(self):
+    def test_campo_fatec_vazio_nao_da_erro_400(self):
         resp = _post(self.client, {"nota": 70, "fatec": "", "curso": "Análise", "turno": "Noite"})
-        assert resp.status_code == 400
-        assert "erro" in resp.json()
+        assert resp.status_code != 400
 
-    def test_campo_curso_ausente_retorna_400(self):
+    def test_campo_curso_ausente_nao_da_erro_400(self):
         resp = _post(self.client, {"nota": 70, "fatec": "São Paulo", "turno": "Noite"})
-        assert resp.status_code == 400
+        assert resp.status_code != 400
 
     def test_nota_texto_retorna_400(self):
         resp = _post(self.client, {"nota": "abc", "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
