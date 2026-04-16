@@ -38,6 +38,27 @@ const elResultNotaFinal   = document.getElementById("result-nota-final");
 const elResultNotaCorte   = document.getElementById("result-nota-corte");
 const elResultStatus      = document.getElementById("result-status");
 const elResultStatusValue = document.getElementById("result-status-value");
+const elResultHistorico   = document.getElementById("result-historico");
+const elResultHistoricoBody = document.getElementById("result-historico-body");
+
+// ---------- Máscaras de Input ----------
+function enforceMinMax(el, min, max) {
+    const handler = function() {
+        if (this.value === "") return;
+        let val = parseFloat(this.value);
+        let changed = false;
+        if (val < min) { this.value = min; changed = true; }
+        if (val > max) { this.value = max; changed = true; }
+        if (changed && typeof atualizarPreview === "function") {
+            atualizarPreview();
+        }
+    };
+    el.addEventListener('input', handler);
+    el.addEventListener('blur', handler);
+}
+enforceMinMax(elNPC, 0, 60);
+enforceMinMax(elRedacao, 0, 100);
+enforceMinMax(elEnem, 0, 100);
 
 // ---------- Utilitários ----------
 function getCookie(name) {
@@ -257,6 +278,30 @@ function verificarNota() {
         elResultStatusValue.textContent = data.status_texto;
 
         elResultStatus.className = "calc-result-status status-" + data.classe_cor;
+        
+        // Renderiza histórico e atualiza texto da nota de corte
+        if (data.historico_cortes && data.historico_cortes.length > 0) {
+            const labelCorte = elResultNotaCorte.previousElementSibling;
+            if (labelCorte) {
+                labelCorte.textContent = `Nota de Corte (${data.historico_cortes[0].periodo})`;
+            }
+
+            elResultHistoricoBody.innerHTML = "";
+            data.historico_cortes.forEach(h => {
+                const tr = document.createElement("tr");
+                const tdP = document.createElement("td"); tdP.textContent = h.periodo;
+                const tdC = document.createElement("td"); tdC.textContent = h.nota_corte !== null ? h.nota_corte.toFixed(2) : "-";
+                const tdS = document.createElement("td"); tdS.textContent = h.nota_suplente !== null ? h.nota_suplente.toFixed(2) : "-";
+                tr.appendChild(tdP);
+                tr.appendChild(tdC);
+                tr.appendChild(tdS);
+                elResultHistoricoBody.appendChild(tr);
+            });
+            elResultHistorico.style.display = "block";
+        } else {
+            elResultHistorico.style.display = "none";
+        }
+
         elResultReal.classList.add("visible");
     })
     .catch(() => showErro("Erro de conexão. Tente novamente."))

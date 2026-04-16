@@ -75,7 +75,9 @@ def simular_aprovacao(nome_fatec, nome_curso, periodo, nota_candidato):
     """
     Calculadora Fatec.
     Recebe a nota final do candidato (NFC, já calculada) e cruza com o
-    histórico do banco de dados (apenas 2026) para prever as chances de aprovação.
+    histórico do banco de dados para prever as chances de aprovação.
+    O status é determinado pelo período mais recente disponível no banco.
+    O campo `historico_cortes` retorna todos os períodos para exibição na UI.
     """
 
     if nota_candidato is None or nota_candidato < 0 or nota_candidato > 113:
@@ -93,39 +95,52 @@ def simular_aprovacao(nome_fatec, nome_curso, periodo, nota_candidato):
     except CursoFatec.MultipleObjectsReturned:
         return {"erro": "Mais de um curso encontrado com esses dados. Seja mais específico."}
 
-    # Busca o histórico de notas de corte para o curso
-    historico = NotaCorte.objects.filter(
-        curso_fatec=curso_fatec,
-        ano=2026,
-        semestre=1,
-    ).order_by("nota")
+    # Todos os períodos com dados, do mais recente ao mais antigo
+    periodos = (
+        NotaCorte.objects
+        .filter(curso_fatec=curso_fatec)
+        .values("ano", "semestre")
+        .distinct()
+        .order_by("-ano", "-semestre")
+    )
 
-    if not historico.exists():
+    if not periodos.exists():
         return {"erro": "Sem dados históricos para este curso."}
 
-    # Pega a nota dos classificados e do último da fila (Suplente)
-    corte_direto = historico.filter(situacao="Classificado").first()
-    ultimo_suplente = historico.filter(situacao="Suplente").first()
+    # Monta histórico completo de cortes por semestre
+    historico_cortes = []
+    for p in periodos:
+        ano, sem = p["ano"], p["semestre"]
+        classificados = NotaCorte.objects.filter(
+            curso_fatec=curso_fatec, ano=ano, semestre=sem, situacao="Classificado"
+        ).order_by("nota")
+        suplentes = NotaCorte.objects.filter(
+            curso_fatec=curso_fatec, ano=ano, semestre=sem, situacao="Suplente"
+        ).order_by("nota")
 
-    nota_corte_oficial = corte_direto.nota if corte_direto else 0
-    nota_minima_suplente = ultimo_suplente.nota if ultimo_suplente else nota_corte_oficial
+        nota_corte = round(classificados.first().nota, 2) if classificados.exists() else None
+        nota_suplente = round(suplentes.first().nota, 2) if suplentes.exists() else None
+
+        historico_cortes.append({
+            "periodo": f"{ano}/{sem}",
+            "nota_corte": nota_corte,
+            "nota_suplente": nota_suplente,
+        })
+
+    # Status baseado no período mais recente
+    recente = historico_cortes[0]
+    nota_corte_oficial = recente["nota_corte"] or 0
+    nota_minima_suplente = recente["nota_suplente"] or nota_corte_oficial
+
+    base = {
+        "nota_corte_exibicao": nota_corte_oficial,
+        "historico_cortes": historico_cortes,
+    }
 
     if nota_candidato >= nota_corte_oficial:
-        return {
-            "nota_corte_exibicao": round(nota_corte_oficial, 2),
-            "status_texto": "APROVADO",
-            "classe_cor": "aprovado",
-        }
+        return {**base, "status_texto": "APROVADO", "classe_cor": "aprovado"}
 
     if nota_candidato >= nota_minima_suplente:
-        return {
-            "nota_corte_exibicao": round(nota_minima_suplente, 2),
-            "status_texto": "SUPLENTE",
-            "classe_cor": "suplente",
-        }
+        return {**base, "nota_corte_exibicao": nota_minima_suplente, "status_texto": "SUPLENTE", "classe_cor": "suplente"}
 
-    return {
-        "nota_corte_exibicao": round(nota_corte_oficial, 2),
-        "status_texto": "REPROVADO",
-        "classe_cor": "reprovado",
-    }
+    return {**base, "status_texto": "REPROVADO", "classe_cor": "reprovado"}
