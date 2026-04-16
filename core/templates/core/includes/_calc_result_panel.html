@@ -1,0 +1,36 @@
+<!-- _calc_result_panel.html: Painel lateral de resultado -->
+<div class="calc-result-panel">
+
+    <!-- Placeholder (visível enquanto nenhum resultado foi calculado) -->
+    <div id="result-placeholder">
+        <div class="calc-result-icon">
+            <span class="material-symbols-outlined">analytics</span>
+        </div>
+        <div class="calc-result-placeholder">
+            <h3>Resultado da Simulação</h3>
+            <p>Preencha os campos ao lado para processar sua nota e comparar com a nota de corte.</p>
+        </div>
+        <div class="calc-result-skeleton" aria-hidden="true">
+            <div class="calc-skeleton-bar" style="width:100%"></div>
+            <div class="calc-skeleton-bar" style="width:80%"></div>
+            <div class="calc-skeleton-bar" style="width:60%"></div>
+        </div>
+    </div>
+
+    <!-- Resultado real (injetado via JS após consulta à API) -->
+    <div id="result-real" class="calc-result-real">
+        <div class="calc-result-card">
+            <p class="calc-result-card-label">Sua Nota Final</p>
+            <p class="calc-result-card-value" id="result-nota-final">—</p>
+        </div>
+        <div class="calc-result-card">
+            <p class="calc-result-card-label">Nota de Corte</p>
+            <p class="calc-result-card-value" id="result-nota-corte">—</p>
+        </div>
+        <div class="calc-result-status" id="result-status">
+            <p class="calc-result-status-label">Status</p>
+            <p class="calc-result-status-value" id="result-status-value">—</p>
+        </div>
+    </div>
+
+</div><!-- /calc-result-panel -->

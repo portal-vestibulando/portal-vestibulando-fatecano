@@ -1,0 +1,120 @@
+<!-- _calc_form.html: Card do formulário de cálculo. Recebe contexto: fatecs (queryset) -->
+<div class="calc-form-card">
+
+    <!-- NPC + Redação -->
+    <div class="calc-form-row">
+        <div class="calc-field">
+            <label for="npc">Acertos Objetiva (0–60)</label>
+            <input type="number" id="npc" min="0" max="60" step="1" placeholder="Ex: 45">
+            <small>Total de questões: 60</small>
+        </div>
+        <div class="calc-field">
+            <label for="redacao">Nota Redação Fatec (0–100)</label>
+            <input type="number" id="redacao" min="0" max="100" step="0.01" placeholder="Ex: 80">
+        </div>
+    </div>
+
+    <!-- Preview dinâmico (aparece ao preencher NPC + Redação) -->
+    <div id="preview-nfc" class="calc-preview">
+        <p class="calc-preview-label">Sua Nota Final estimada</p>
+        <div class="calc-preview-steps">
+            <span class="calc-preview-step">P&nbsp;=&nbsp;<strong id="prev-p">—</strong></span>
+            <span class="calc-preview-arrow">→</span>
+            <span class="calc-preview-step">N&nbsp;=&nbsp;<strong id="prev-n">—</strong></span>
+            <span class="calc-preview-arrow">→</span>
+            <span class="calc-preview-step">NF&nbsp;=&nbsp;<strong id="prev-nf">—</strong></span>
+            <span class="calc-preview-arrow">→</span>
+            <span class="calc-preview-step calc-preview-final">Nota Final&nbsp;=&nbsp;<strong id="prev-nfc">—</strong></span>
+        </div>
+        <p id="preview-multiplicador" class="calc-preview-multiplier" style="display:none;"></p>
+    </div>
+
+    <!-- Opções adicionais -->
+    <div class="calc-extras">
+        <p class="calc-extras-title">Opções adicionais</p>
+
+        <!-- ENEM -->
+        <label class="calc-checkbox-label" for="usa_enem">
+            <div class="calc-checkbox-box">
+                <input type="checkbox" id="usa_enem">
+                <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="calc-checkbox-text">
+                <span>Utilizar nota do ENEM (parte objetiva)</span>
+                <small>Aproveitada somente se for maior que sua nota Fatec.</small>
+            </div>
+        </label>
+        <div id="grupo-enem" class="calc-enem-field">
+            <div class="calc-field">
+                <label for="enem">Percentual de acerto no ENEM — parte objetiva (0–100)</label>
+                <input type="number" id="enem" min="0" max="100" step="0.01" placeholder="Ex: 72.5">
+            </div>
+        </div>
+
+        <!-- Escola pública -->
+        <label class="calc-checkbox-label" for="escola_publica">
+            <div class="calc-checkbox-box">
+                <input type="checkbox" id="escola_publica">
+                <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="calc-checkbox-text">
+                <span>
+                    Escola Pública
+                    <span class="calc-bonus-tag">+10%</span>
+                </span>
+                <small>Cursou todo o Ensino Médio em escola pública no Brasil. (+13% se também afrodescendente)</small>
+            </div>
+        </label>
+
+        <!-- Afrodescendente -->
+        <label class="calc-checkbox-label" for="afrodescendente">
+            <div class="calc-checkbox-box">
+                <input type="checkbox" id="afrodescendente">
+                <span class="material-symbols-outlined check-icon">check</span>
+            </div>
+            <div class="calc-checkbox-text">
+                <span>
+                    Afrodescendente
+                    <span class="calc-bonus-tag">+3%</span>
+                </span>
+                <small>Autodeclarou-se afrodescendente no ato da inscrição. (+13% se também escola pública)</small>
+            </div>
+        </label>
+    </div>
+
+    <!-- Seleção de Fatec / Curso / Período -->
+    <div class="calc-field calc-field-full">
+        <label for="fatec_id">Unidade FATEC</label>
+        <div class="calc-select-wrapper">
+            <select id="fatec_id">
+                <option value="">— Selecione a Unidade —</option>
+                {% for fatec in fatecs %}
+                    <option value="{{ fatec.id }}">{{ fatec.nome }}</option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <div class="calc-field calc-field-full" id="grupo-curso" style="display:none;">
+        <label for="curso_id">Curso</label>
+        <div class="calc-select-wrapper">
+            <select id="curso_id">
+                <option value="">— Selecione —</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="calc-field calc-field-full" id="grupo-periodo" style="display:none;">
+        <label for="periodo_id">Período</label>
+        <div class="calc-select-wrapper">
+            <select id="periodo_id">
+                <option value="">— Selecione —</option>
+            </select>
+        </div>
+    </div>
+
+    <button id="btn-verificar" class="calc-btn" type="button">
+        Verificar Aprovação
+    </button>
+
+</div><!-- /calc-form-card -->

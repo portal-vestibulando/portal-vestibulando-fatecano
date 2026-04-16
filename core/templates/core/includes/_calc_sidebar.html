@@ -1,0 +1,19 @@
+<!-- _calc_sidebar.html: Sidebar fixa (lg+) -->
+<aside class="calc-sidebar" aria-label="Menu lateral">
+    <p class="calc-sidebar-title">Menu</p>
+    <a href="{% url 'inicio' %}">
+        <span class="material-symbols-outlined">home</span> Início
+    </a>
+    <a href="{% url 'calculadora' %}" class="active" aria-current="page">
+        <span class="material-symbols-outlined">calculate</span> Calculadora
+    </a>
+    <a href="{% url 'dashboard' %}">
+        <span class="material-symbols-outlined">bar_chart</span> Dashboard
+    </a>
+    <a href="{% url 'dicas' %}">
+        <span class="material-symbols-outlined">tips_and_updates</span> Dicas
+    </a>
+    <a href="{% url 'sobre' %}">
+        <span class="material-symbols-outlined">info</span> Sobre
+    </a>
+</aside>
