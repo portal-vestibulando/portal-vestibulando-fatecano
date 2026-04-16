@@ -4,47 +4,408 @@
 
 {% block content %}
 <h1>Calculadora de notas FATEC</h1>
-<p>Descubra sua nota de corte e status de aprovação de forma rápida e simples !!!</p>
+<p>Calcule sua Nota Final com base no <strong>Anexo II</strong> do edital e veja suas chances de aprovação!</p>
 
 <main>
-    <h2>Verifique sua nota</h2>
+    <h2>Informe seus dados</h2>
+
+    <!-- Prova objetiva -->
     <div class="input-group">
-        <label>Sua Nota Bruta:</label>
-        <input type="number" id="nota" placeholder="Digite sua nota">
+        <label for="npc">Acertos na prova objetiva (NPC):</label>
+        <input type="number" id="npc" min="0" max="60" step="1" placeholder="0 a 60 questões">
+        <small>Total de questões: 60</small>
     </div>
 
+    <!-- Redação Fatec -->
     <div class="input-group">
-  <label class="rotulo-campo" for="fatec">Fatec</label>
-  <input type="text" id="fatec" placeholder="Ex: Sua Fatec">
-</div>
+        <label for="redacao">Nota da redação — Fatec (R):</label>
+        <input type="number" id="redacao" min="0" max="100" step="0.01" placeholder="0 a 100">
+    </div>
 
- <div class="input-group">
-  <label class="rotulo-campo" for="curso">Curso</label>
-  <input type="text" id="curso" placeholder="Seu curso:">
-</div>
+    <!-- Preview dinâmico de Nota Final (aparece ao preencher NPC + R) -->
+    <div id="preview-nfc" style="display: none;">
+        <p class="preview-label">Sua Nota Final estimada:</p>
+        <div id="preview-detalhes">
+            <span class="preview-step">P = <strong id="prev-p">—</strong></span>
+            <span class="preview-arrow">→</span>
+            <span class="preview-step">N = <strong id="prev-n">—</strong></span>
+            <span class="preview-arrow">→</span>
+            <span class="preview-step">NF = <strong id="prev-nf">—</strong></span>
+            <span class="preview-arrow">→</span>
+            <span class="preview-step preview-nfc-final">Nota Final = <strong id="prev-nfc">—</strong></span>
+        </div>
+        <p id="preview-multiplicador" class="preview-multiplicador" style="display:none;"></p>
+    </div>
 
-<div class="input-group">
-  <label class="rotulo-campo" for="turno">Período:</label>
-   <input type="text" id="turno" placeholder="Turno:">
-</div>
+    <!-- Opções extras: ENEM + Pontuação Acrescida -->
+    <div class="input-group" id="grupo-opcoes-extras">
+        <p class="grupo-titulo">Opções adicionais</p>
 
-    <button onclick="verificarNota()">Verificar</button>
+        <label class="checkbox-label">
+            <input type="checkbox" id="usa_enem">
+            Tenho nota do ENEM (parte objetiva) e quero usar
+        </label>
+        <small style="margin-left: 1.6rem; display: block;">Será aproveitada somente se for maior que sua nota Fatec.</small>
 
-    <div class="resultados">
-        <div class="box">
-            <p>Nota de Corte (FATEC SP):</p>
-            <h3 id="notaCorte">72.5</h3>
+        <div id="grupo-enem" style="display: none; margin-top: 0.5rem; margin-left: 1.6rem;">
+            <label for="enem">Percentual de acerto no ENEM — parte objetiva:</label>
+            <input type="number" id="enem" min="0" max="100" step="0.01" placeholder="0 a 100">
         </div>
 
-        <div class="box status aprovado">
+        <hr style="margin: 0.75rem 0; opacity: 0.2;">
+
+        <label class="checkbox-label">
+            <input type="checkbox" id="escola_publica">
+            Cursou todo o Ensino Médio (ou equivalente) em escola pública no Brasil
+            <small class="bonus-hint">(+10% &mdash; ou +13% se também afrodescendente)</small>
+        </label>
+
+        <label class="checkbox-label" style="margin-top: 0.4rem;">
+            <input type="checkbox" id="afrodescendente">
+            Autodeclarou‑se afrodescendente no ato da inscrição
+            <small class="bonus-hint">(+3% &mdash; ou +13% se também escola pública)</small>
+        </label>
+    </div>
+
+    <!-- Curso / Fatec -->
+    <div class="input-group">
+        <label for="fatec_id">Selecione a Fatec:</label>
+        <select id="fatec_id">
+            <option value="">-- Selecione --</option>
+            {% for fatec in fatecs %}
+                <option value="{{ fatec.id }}">{{ fatec.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+
+    <div class="input-group" id="grupo-curso" style="display: none;">
+        <label for="curso_id">Curso:</label>
+        <select id="curso_id">
+            <option value="">-- Selecione --</option>
+        </select>
+    </div>
+
+    <div class="input-group" id="grupo-periodo" style="display: none;">
+        <label for="periodo_id">Período:</label>
+        <select id="periodo_id">
+            <option value="">-- Selecione --</option>
+        </select>
+    </div>
+
+    <p id="erro-msg" style="color: red; display: none;"></p>
+
+    <button id="btn-verificar" onclick="verificarNota()">Verificar aprovação</button>
+
+    <div class="resultados" id="resultados" style="display: none;">
+        <div class="box">
+            <p>Sua Nota Final:</p>
+            <h3 id="nfcCalculada">—</h3>
+        </div>
+
+        <div class="box">
+            <p>Nota de Corte:</p>
+            <h3 id="notaCorte">—</h3>
+        </div>
+
+        <div class="box" id="box-status">
             <p>Status:</p>
-            <h3 id="status">APROVADO</h3>
+            <h3 id="status">—</h3>
         </div>
     </div>
 </main>
+
+<p class="referencia-calculo">
+    📖 Cálculo baseado no
+    <a href="https://assets.fatvestibulares.com.br/vestibularfatec/documentos/2SEM-26/ManualCandidato.pdf?id=202621"
+       target="_blank" rel="noopener noreferrer">
+        Manual do Candidato — Vestibular Fatec 2º Sem. 2026
+    </a>
+    (Anexo II).
+</p>
 {% endblock %}
 
 {% block scripts %}
 {% load static %}
-<script src="{% static 'js/script.js' %}"></script>
+<script>
+const urlCursos  = "{% url 'api_cursos_por_fatec' %}";
+const urlPeriodos = "{% url 'api_periodos_por_curso' %}";
+const urlCalc    = "{% url 'api_calculadora' %}";
+
+// ---------- Utilitários ----------
+
+function getCookie(name) {
+    const value = "; " + document.cookie;
+    const parts = value.split("; " + name + "=");
+    if (parts.length === 2) return parts.pop().split(";").shift();
+    return "";
+}
+
+function limparSelect(sel, placeholder) {
+    sel.innerHTML = '<option value="">' + placeholder + '</option>';
+}
+
+function esconderResultado() {
+    document.getElementById("resultados").style.display = "none";
+    document.getElementById("erro-msg").style.display   = "none";
+}
+
+// ---------- Funções de cálculo (Anexo II) ----------
+
+function calcularP(npc) {
+    return (100 * npc) / 60;
+}
+
+function calcularN(p, enem) {
+    if (enem !== null && enem > p) {
+        return ((4 * p) + (1 * enem)) / 5;
+    }
+    return p;
+}
+
+function calcularNF(n, r) {
+    return ((8 * n) + (2 * r)) / 10;
+}
+
+function calcularNFC(nf, escolaPublica, afrodescendente) {
+    if (afrodescendente && escolaPublica) return nf * 1.13;
+    if (escolaPublica)                   return nf * 1.10;
+    if (afrodescendente)                 return nf * 1.03;
+    return nf;
+}
+
+// ---------- Preview dinâmico ----------
+
+function lerInputs() {
+    const npcVal    = document.getElementById("npc").value.trim();
+    const redVal    = document.getElementById("redacao").value.trim();
+    const usaEnem   = document.getElementById("usa_enem").checked;
+    const enemVal   = usaEnem ? document.getElementById("enem").value.trim() : "";
+    const escPubl   = document.getElementById("escola_publica").checked;
+    const afro      = document.getElementById("afrodescendente").checked;
+
+    const npc     = npcVal !== "" ? parseFloat(npcVal) : NaN;
+    const redacao = redVal !== "" ? parseFloat(redVal) : NaN;
+    const enem    = (usaEnem && enemVal !== "") ? parseFloat(enemVal) : null;
+
+    return { npc, redacao, enem, escPubl, afro };
+}
+
+function atualizarPreview() {
+    const { npc, redacao, enem, escPubl, afro } = lerInputs();
+    const previewEl = document.getElementById("preview-nfc");
+
+    // Exibe o preview apenas se NPC e Redação estiverem válidos
+    const npcOk = !isNaN(npc) && npc >= 0 && npc <= 60;
+    const redOk = !isNaN(redacao) && redacao >= 0 && redacao <= 100;
+
+    if (!npcOk || !redOk) {
+        previewEl.style.display = "none";
+        return;
+    }
+
+    const enemValido = enem !== null && !isNaN(enem) && enem >= 0 && enem <= 100;
+    const enemFinal  = enemValido ? enem : null;
+
+    const p   = calcularP(npc);
+    const n   = calcularN(p, enemFinal);
+    const nf  = calcularNF(n, redacao);
+    const nfc = calcularNFC(nf, escPubl, afro);
+
+    document.getElementById("prev-p").textContent   = p.toFixed(2);
+    document.getElementById("prev-n").textContent   = n.toFixed(2);
+    document.getElementById("prev-nf").textContent  = nf.toFixed(2);
+    document.getElementById("prev-nfc").textContent = nfc.toFixed(2);
+
+    // Exibe o multiplicador ativo de Pontuação Acrescida
+    const multEl = document.getElementById("preview-multiplicador");
+    let multTexto = null;
+    if (afro && escPubl) {
+        multTexto = "× 1,13 — afrodescendente + escola pública (+13%)";
+    } else if (escPubl) {
+        multTexto = "× 1,10 — escola pública (+10%)";
+    } else if (afro) {
+        multTexto = "× 1,03 — afrodescendente (+3%)";
+    }
+    if (multTexto) {
+        multEl.textContent   = multTexto;
+        multEl.style.display = "";
+    } else {
+        multEl.style.display = "none";
+    }
+
+    previewEl.style.display = "";
+}
+
+// ---------- Checkbox ENEM ----------
+
+document.getElementById("usa_enem").addEventListener("change", function () {
+    const grupoEnem = document.getElementById("grupo-enem");
+    const enemInput = document.getElementById("enem");
+    if (this.checked) {
+        grupoEnem.style.display = "";
+        enemInput.focus();
+    } else {
+        grupoEnem.style.display = "none";
+        enemInput.value = "";
+        atualizarPreview();
+    }
+});
+
+// ---------- Listeners para preview em tempo real ----------
+
+["npc", "redacao", "enem", "escola_publica", "afrodescendente"].forEach(function(id) {
+    const el = document.getElementById(id);
+    const evt = (el.type === "checkbox") ? "change" : "input";
+    el.addEventListener(evt, atualizarPreview);
+});
+
+// ---------- Selects de Fatec / Curso / Período ----------
+
+document.getElementById("fatec_id").addEventListener("change", function () {
+    const fatecId = this.value;
+    const grupoCurso   = document.getElementById("grupo-curso");
+    const grupoPeriodo = document.getElementById("grupo-periodo");
+    const selCurso     = document.getElementById("curso_id");
+    const selPeriodo   = document.getElementById("periodo_id");
+
+    limparSelect(selCurso, "-- Selecione --");
+    limparSelect(selPeriodo, "-- Selecione --");
+    grupoCurso.style.display   = "none";
+    grupoPeriodo.style.display = "none";
+    esconderResultado();
+
+    if (!fatecId) return;
+
+    fetch(urlCursos + "?fatec_id=" + fatecId)
+        .then(r => r.json())
+        .then(data => {
+            if (data.erro || !data.cursos.length) return;
+            data.cursos.forEach(function(c) {
+                const opt = document.createElement("option");
+                opt.value       = c["curso__id"];
+                opt.textContent = c["curso__nome"];
+                selCurso.appendChild(opt);
+            });
+            grupoCurso.style.display = "";
+        });
+});
+
+document.getElementById("curso_id").addEventListener("change", function () {
+    const fatecId = document.getElementById("fatec_id").value;
+    const cursoId = this.value;
+    const grupoPeriodo = document.getElementById("grupo-periodo");
+    const selPeriodo   = document.getElementById("periodo_id");
+
+    limparSelect(selPeriodo, "-- Selecione --");
+    grupoPeriodo.style.display = "none";
+    esconderResultado();
+
+    if (!cursoId) return;
+
+    fetch(urlPeriodos + "?fatec_id=" + fatecId + "&curso_id=" + cursoId)
+        .then(r => r.json())
+        .then(data => {
+            if (data.erro || !data.periodos.length) return;
+            if (data.periodos.length === 1) {
+                const opt = document.createElement("option");
+                opt.value       = data.periodos[0];
+                opt.textContent = data.periodos[0];
+                opt.selected    = true;
+                selPeriodo.appendChild(opt);
+            } else {
+                data.periodos.forEach(function(p) {
+                    const opt = document.createElement("option");
+                    opt.value       = p;
+                    opt.textContent = p;
+                    selPeriodo.appendChild(opt);
+                });
+            }
+            grupoPeriodo.style.display = "";
+        });
+});
+
+document.getElementById("periodo_id").addEventListener("change", esconderResultado);
+
+// ---------- Verificação final (compara NFC com histórico) ----------
+
+function verificarNota() {
+    const { npc, redacao, enem, escPubl, afro } = lerInputs();
+    const fatecEl   = document.getElementById("fatec_id");
+    const cursoEl   = document.getElementById("curso_id");
+    const periodoEl = document.getElementById("periodo_id");
+    const erroEl    = document.getElementById("erro-msg");
+    const resultados = document.getElementById("resultados");
+    const btnEl     = document.getElementById("btn-verificar");
+
+    erroEl.style.display     = "none";
+    erroEl.textContent       = "";
+    resultados.style.display = "none";
+
+    // Validações
+    if (isNaN(npc) || npc < 0 || npc > 60) {
+        erroEl.textContent   = "O número de acertos (NPC) deve ser entre 0 e 60.";
+        erroEl.style.display = "block";
+        return;
+    }
+    if (isNaN(redacao) || redacao < 0 || redacao > 100) {
+        erroEl.textContent   = "A nota da redação deve ser entre 0 e 100.";
+        erroEl.style.display = "block";
+        return;
+    }
+    if (enem !== null && (isNaN(enem) || enem < 0 || enem > 100)) {
+        erroEl.textContent   = "A nota do ENEM deve ser entre 0 e 100.";
+        erroEl.style.display = "block";
+        return;
+    }
+    if (!fatecEl.value || !cursoEl.value || !periodoEl.value) {
+        erroEl.textContent   = "Selecione a Fatec, o curso e o período antes de verificar.";
+        erroEl.style.display = "block";
+        return;
+    }
+
+    const enemFinal = (enem !== null && !isNaN(enem)) ? enem : null;
+    const p   = calcularP(npc);
+    const n   = calcularN(p, enemFinal);
+    const nf  = calcularNF(n, redacao);
+    const nfc = calcularNFC(nf, escPubl, afro);
+
+    btnEl.disabled    = true;
+    btnEl.textContent = "Verificando...";
+
+    fetch(urlCalc, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+        },
+        body: JSON.stringify({
+            nota:  nfc,
+            fatec: fatecEl.options[fatecEl.selectedIndex].text,
+            curso: cursoEl.options[cursoEl.selectedIndex].text,
+            turno: periodoEl.value,
+        }),
+    })
+    .then(r => r.json().then(data => ({ ok: r.ok, data })))
+    .then(function({ ok, data }) {
+        if (!ok || data.erro) {
+            erroEl.textContent   = data.erro || "Erro ao consultar o servidor.";
+            erroEl.style.display = "block";
+            return;
+        }
+        document.getElementById("nfcCalculada").textContent = nfc.toFixed(2);
+        document.getElementById("notaCorte").textContent    = data.nota_corte_exibicao;
+        document.getElementById("status").textContent       = data.status_texto;
+        document.getElementById("box-status").className    = "box status " + data.classe_cor;
+        resultados.style.display = "flex";
+    })
+    .catch(function() {
+        erroEl.textContent   = "Erro de conexão. Tente novamente.";
+        erroEl.style.display = "block";
+    })
+    .finally(function() {
+        btnEl.disabled    = false;
+        btnEl.textContent = "Verificar aprovação";
+    });
+}
+</script>
 {% endblock %}

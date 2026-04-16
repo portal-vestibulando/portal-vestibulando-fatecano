@@ -1,4 +1,11 @@
+import json
+
+from django.http import JsonResponse
 from django.shortcuts import render
+from django.views.decorators.csrf import ensure_csrf_cookie
+from django.views.decorators.http import require_POST
+
+from .calculadora import simular_aprovacao
 from .models import Fatec, CursoFatec, Demanda, NotaCorte
 
 
@@ -6,8 +13,70 @@ def inicio(request):
     return render(request, 'core/inicio.html')
 
 
+@ensure_csrf_cookie
 def calculadora(request):
-    return render(request, 'core/calculadora.html')
+    fatecs = Fatec.objects.all().order_by('nome')
+    return render(request, 'core/calculadora.html', {'fatecs': fatecs})
+
+
+def api_cursos_por_fatec(request):
+    fatec_id = request.GET.get('fatec_id')
+    if not fatec_id:
+        return JsonResponse({'erro': 'fatec_id obrigatório.'}, status=400)
+    # Apenas cursos que tenham ao menos um período com dados de NotaCorte
+    cursos = (
+        CursoFatec.objects
+        .filter(fatec_id=fatec_id, ativo=True, notas_de_corte__isnull=False)
+        .select_related('curso')
+        .values('curso__id', 'curso__nome')
+        .distinct()
+        .order_by('curso__nome')
+    )
+    return JsonResponse({'cursos': list(cursos)})
+
+
+def api_periodos_por_curso(request):
+    fatec_id = request.GET.get('fatec_id')
+    curso_id = request.GET.get('curso_id')
+    if not fatec_id or not curso_id:
+        return JsonResponse({'erro': 'fatec_id e curso_id são obrigatórios.'}, status=400)
+    # Apenas períodos que tenham dados de NotaCorte
+    periodos = (
+        CursoFatec.objects
+        .filter(fatec_id=fatec_id, curso_id=curso_id, ativo=True, notas_de_corte__isnull=False)
+        .values_list('periodo', flat=True)
+        .distinct()
+        .order_by('periodo')
+    )
+    return JsonResponse({'periodos': list(periodos)})
+
+
+@require_POST
+def api_calculadora(request):
+    try:
+        body = json.loads(request.body)
+    except (json.JSONDecodeError, ValueError):
+        return JsonResponse({"erro": "Requisição inválida."}, status=400)
+
+    fatec = (body.get("fatec") or "").strip()
+    curso = (body.get("curso") or "").strip()
+    turno = (body.get("turno") or "").strip()
+    nota_raw = body.get("nota")
+
+    if not fatec or not curso or not turno:
+        return JsonResponse({"erro": "Preencha todos os campos: Fatec, Curso e Período."}, status=400)
+
+    try:
+        nota = float(nota_raw)
+    except (TypeError, ValueError):
+        return JsonResponse({"erro": "Nota inválida. Informe um número entre 0 e 100."}, status=400)
+
+    resultado = simular_aprovacao(fatec, curso, turno, nota)
+
+    if "erro" in resultado:
+        return JsonResponse(resultado, status=404)
+
+    return JsonResponse(resultado)
 
 
 def dicas(request):

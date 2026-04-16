@@ -1,6 +1,8 @@
+import json
+
 import pytest
 from django.urls import reverse
-from core.models import Curso, CursoFatec, Fatec
+from core.models import Curso, CursoFatec, Fatec, NotaCorte
 from tests.conftest import make_curso, make_curso_fatec, make_demanda, make_fatec
 
 @pytest.mark.django_db
@@ -144,3 +146,245 @@ class TestDashboardContext:
         fatec_vazia = make_fatec("Fatec Vazia", "SP", "099")
         resp = self.client.get(self.url, {"fatec_id": fatec_vazia.id})
         assert 'id="chartVagasInscritos"' not in resp.content.decode()
+
+
+# ---------------------------------------------------------------------------
+# api_cursos_por_fatec / api_periodos_por_curso
+# ---------------------------------------------------------------------------
+
+def _cria_nota_corte(curso_fatec, nota=60.0, posicao=1):
+    return NotaCorte.objects.create(
+        curso_fatec=curso_fatec, ano=2026, semestre=1,
+        posicao=posicao, situacao="Classificado", nota=nota,
+    )
+
+
+@pytest.mark.django_db
+class TestApiCursosPorFatec:
+    @pytest.fixture(autouse=True)
+    def setup(self, client):
+        self.client = client
+        self.fatec = Fatec.objects.create(nome="Fatec SP", codigo_unidade="001", cidade="SP")
+        self.curso_a = Curso.objects.create(nome="ADS")
+        self.curso_b = Curso.objects.create(nome="GTI")
+        cf_a = CursoFatec.objects.create(fatec=self.fatec, curso=self.curso_a, periodo="Noite", ativo=True)
+        cf_b = CursoFatec.objects.create(fatec=self.fatec, curso=self.curso_b, periodo="Manhã", ativo=True)
+        CursoFatec.objects.create(fatec=self.fatec, curso=self.curso_b, periodo="Noite", ativo=False)
+        # Apenas cf_a e cf_b têm dados históricos
+        _cria_nota_corte(cf_a)
+        _cria_nota_corte(cf_b)
+
+    def test_sem_fatec_id_retorna_400(self):
+        resp = self.client.get(reverse("api_cursos_por_fatec"))
+        assert resp.status_code == 400
+
+    def test_retorna_apenas_cursos_com_dados(self):
+        resp = self.client.get(reverse("api_cursos_por_fatec"), {"fatec_id": self.fatec.id})
+        assert resp.status_code == 200
+        nomes = [c["curso__nome"] for c in resp.json()["cursos"]]
+        assert "ADS" in nomes
+        assert "GTI" in nomes
+
+    def test_nao_retorna_cursos_sem_dados_historicos(self):
+        curso_sem_dados = Curso.objects.create(nome="SEM DADOS")
+        CursoFatec.objects.create(fatec=self.fatec, curso=curso_sem_dados, periodo="Noite", ativo=True)
+        resp = self.client.get(reverse("api_cursos_por_fatec"), {"fatec_id": self.fatec.id})
+        nomes = [c["curso__nome"] for c in resp.json()["cursos"]]
+        assert "SEM DADOS" not in nomes
+
+    def test_nao_retorna_cursos_inativos(self):
+        fatec2 = Fatec.objects.create(nome="Fatec Z", codigo_unidade="099", cidade="SP")
+        curso_inativo = Curso.objects.create(nome="Inativo")
+        CursoFatec.objects.create(fatec=fatec2, curso=curso_inativo, periodo="Noite", ativo=False)
+        resp = self.client.get(reverse("api_cursos_por_fatec"), {"fatec_id": fatec2.id})
+        assert resp.json()["cursos"] == []
+
+    def test_fatec_inexistente_retorna_lista_vazia(self):
+        resp = self.client.get(reverse("api_cursos_por_fatec"), {"fatec_id": 9999})
+        assert resp.status_code == 200
+        assert resp.json()["cursos"] == []
+
+    def test_cursos_ordenados_por_nome(self):
+        resp = self.client.get(reverse("api_cursos_por_fatec"), {"fatec_id": self.fatec.id})
+        nomes = [c["curso__nome"] for c in resp.json()["cursos"]]
+        assert nomes == sorted(nomes)
+
+    def test_sem_duplicatas_mesmo_curso_varios_periodos(self):
+        curso_c = Curso.objects.create(nome="SI")
+        cf_manha = CursoFatec.objects.create(fatec=self.fatec, curso=curso_c, periodo="Manhã", ativo=True)
+        cf_noite = CursoFatec.objects.create(fatec=self.fatec, curso=curso_c, periodo="Noite", ativo=True)
+        _cria_nota_corte(cf_manha, posicao=1)
+        _cria_nota_corte(cf_noite, posicao=1)
+        resp = self.client.get(reverse("api_cursos_por_fatec"), {"fatec_id": self.fatec.id})
+        nomes = [c["curso__nome"] for c in resp.json()["cursos"]]
+        assert nomes.count("SI") == 1
+
+
+@pytest.mark.django_db
+class TestApiPeriodosPorCurso:
+    @pytest.fixture(autouse=True)
+    def setup(self, client):
+        self.client = client
+        self.fatec = Fatec.objects.create(nome="Fatec SP", codigo_unidade="001", cidade="SP")
+        self.curso = Curso.objects.create(nome="ADS")
+        cf_manha = CursoFatec.objects.create(fatec=self.fatec, curso=self.curso, periodo="Manhã", ativo=True)
+        cf_noite = CursoFatec.objects.create(fatec=self.fatec, curso=self.curso, periodo="Noite", ativo=True)
+        # Apenas os dois têm dados
+        _cria_nota_corte(cf_manha, posicao=1)
+        _cria_nota_corte(cf_noite, posicao=1)
+
+    def test_sem_parametros_retorna_400(self):
+        resp = self.client.get(reverse("api_periodos_por_curso"))
+        assert resp.status_code == 400
+
+    def test_retorna_periodos_corretos(self):
+        resp = self.client.get(reverse("api_periodos_por_curso"), {
+            "fatec_id": self.fatec.id, "curso_id": self.curso.id
+        })
+        assert resp.status_code == 200
+        assert set(resp.json()["periodos"]) == {"Manhã", "Noite"}
+
+    def test_periodos_ordenados(self):
+        resp = self.client.get(reverse("api_periodos_por_curso"), {
+            "fatec_id": self.fatec.id, "curso_id": self.curso.id
+        })
+        periodos = resp.json()["periodos"]
+        assert periodos == sorted(periodos)
+
+    def test_periodo_sem_dados_historicos_nao_aparece(self):
+        # CursoFatec Tarde existe mas sem NotaCorte
+        CursoFatec.objects.create(fatec=self.fatec, curso=self.curso, periodo="Tarde", ativo=True)
+        resp = self.client.get(reverse("api_periodos_por_curso"), {
+            "fatec_id": self.fatec.id, "curso_id": self.curso.id
+        })
+        assert "Tarde" not in resp.json()["periodos"]
+
+    def test_combinacao_inexistente_retorna_lista_vazia(self):
+        outro_curso = Curso.objects.create(nome="GTI")
+        resp = self.client.get(reverse("api_periodos_por_curso"), {
+            "fatec_id": self.fatec.id, "curso_id": outro_curso.id
+        })
+        assert resp.json()["periodos"] == []
+
+
+# ---------------------------------------------------------------------------
+# api_calculadora
+# ---------------------------------------------------------------------------
+
+def _post(client, payload, *, csrf_client=False):
+    url = reverse("api_calculadora")
+    return client.post(
+        url,
+        data=json.dumps(payload),
+        content_type="application/json",
+    )
+
+
+@pytest.mark.django_db
+class TestApiCalculadora:
+    @pytest.fixture(autouse=True)
+    def setup(self, client):
+        self.client = client
+        self.fatec = Fatec.objects.create(nome="Fatec São Paulo", codigo_unidade="001", cidade="São Paulo")
+        self.curso = Curso.objects.create(nome="Análise e Desenvolvimento de Sistemas")
+        self.cf = CursoFatec.objects.create(
+            fatec=self.fatec, curso=self.curso, periodo="Noite", codigo_curso="001", ativo=True
+        )
+
+    def _cria_nota(self, situacao, nota, posicao):
+        NotaCorte.objects.create(
+            curso_fatec=self.cf, ano=2026, semestre=1,
+            posicao=posicao, situacao=situacao, nota=nota,
+        )
+
+    # --- método HTTP ---
+
+    def test_get_nao_permitido(self):
+        resp = self.client.get(reverse("api_calculadora"))
+        assert resp.status_code == 405
+
+    # --- validação de campos ---
+
+    def test_campo_fatec_vazio_retorna_400(self):
+        resp = _post(self.client, {"nota": 70, "fatec": "", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code == 400
+        assert "erro" in resp.json()
+
+    def test_campo_curso_ausente_retorna_400(self):
+        resp = _post(self.client, {"nota": 70, "fatec": "São Paulo", "turno": "Noite"})
+        assert resp.status_code == 400
+
+    def test_nota_texto_retorna_400(self):
+        resp = _post(self.client, {"nota": "abc", "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code == 400
+        assert "Nota inválida" in resp.json()["erro"]
+
+    def test_nota_negativa_retorna_erro(self):
+        resp = _post(self.client, {"nota": -1, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code in (400, 404)
+        assert "erro" in resp.json()
+
+    def test_nota_acima_113_retorna_erro(self):
+        resp = _post(self.client, {"nota": 114, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code in (400, 404)
+        assert "erro" in resp.json()
+
+    def test_nota_zero_valida(self):
+        self._cria_nota("Classificado", 60.0, 1)
+        resp = _post(self.client, {"nota": 0, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        data = resp.json()
+        assert "erro" not in data
+        assert data["status_texto"] == "REPROVADO"
+
+    def test_nota_100_valida(self):
+        self._cria_nota("Classificado", 60.0, 1)
+        resp = _post(self.client, {"nota": 100, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        data = resp.json()
+        assert "erro" not in data
+        assert data["status_texto"] == "APROVADO"
+
+    # --- resultados esperados ---
+
+    def test_aprovado_retorna_200_com_dados(self):
+        self._cria_nota("Classificado", 60.0, 1)
+        resp = _post(self.client, {"nota": 75, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status_texto"] == "APROVADO"
+        assert data["classe_cor"] == "aprovado"
+        assert data["nota_corte_exibicao"] == 60.0
+
+    def test_suplente_retorna_200_com_dados(self):
+        self._cria_nota("Classificado", 65.0, 1)
+        self._cria_nota("Suplente", 55.0, 2)
+        resp = _post(self.client, {"nota": 60, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status_texto"] == "SUPLENTE"
+        assert data["classe_cor"] == "suplente"
+
+    def test_reprovado_retorna_200_com_dados(self):
+        self._cria_nota("Classificado", 65.0, 1)
+        resp = _post(self.client, {"nota": 40, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code == 200
+        data = resp.json()
+        assert data["status_texto"] == "REPROVADO"
+        assert data["classe_cor"] == "reprovado"
+
+    def test_curso_nao_encontrado_retorna_404(self):
+        resp = _post(self.client, {"nota": 70, "fatec": "São Paulo", "curso": "Curso Inexistente", "turno": "Noite"})
+        assert resp.status_code == 404
+        assert "erro" in resp.json()
+
+    def test_sem_historico_retorna_404(self):
+        resp = _post(self.client, {"nota": 70, "fatec": "São Paulo", "curso": "Análise", "turno": "Noite"})
+        assert resp.status_code == 404
+        assert "erro" in resp.json()
+
+    def test_body_json_invalido_retorna_400(self):
+        resp = self.client.post(
+            reverse("api_calculadora"),
+            data="isso não é json{{{",
+            content_type="application/json",
+        )
+        assert resp.status_code == 400

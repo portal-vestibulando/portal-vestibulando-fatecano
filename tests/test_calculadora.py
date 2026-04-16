@@ -1,7 +1,156 @@
+"""
+Testes unitários para as funções de cálculo de nota conforme Anexo II do edital Fatec.
+Também cobre a função simular_aprovacao (integração com banco de dados).
+"""
+
 import pytest
 from core.models import Fatec, Curso, CursoFatec, NotaCorte
-from core.calculadora import simular_aprovacao
+from core.calculadora import (
+    calcular_p,
+    calcular_n,
+    calcular_nf,
+    calcular_nfc,
+    calcular_nota_candidato,
+    simular_aprovacao,
+)
 
+
+# ===========================================================================
+# calcular_p: P = (100 × NPC) / 60
+# ===========================================================================
+
+class TestCalcularP:
+    def test_zero_acertos(self):
+        assert calcular_p(0) == 0.0
+
+    def test_todos_acertos(self):
+        assert calcular_p(60) == pytest.approx(100.0)
+
+    def test_metade_acertos(self):
+        assert calcular_p(30) == pytest.approx(50.0)
+
+    def test_resultado_nao_inteiro(self):
+        # 40 acertos → (100*40)/60 ≈ 66.666...
+        assert calcular_p(40) == pytest.approx(66.6667, rel=1e-4)
+
+    def test_um_acerto(self):
+        assert calcular_p(1) == pytest.approx(100 / 60)
+
+
+# ===========================================================================
+# calcular_n: combina P e ENEM (opcional)
+# ===========================================================================
+
+class TestCalcularN:
+    def test_sem_enem_retorna_p(self):
+        assert calcular_n(70.0) == pytest.approx(70.0)
+
+    def test_enem_none_retorna_p(self):
+        assert calcular_n(70.0, None) == pytest.approx(70.0)
+
+    def test_enem_menor_que_p_retorna_p(self):
+        assert calcular_n(70.0, 50.0) == pytest.approx(70.0)
+
+    def test_enem_igual_a_p_retorna_p(self):
+        assert calcular_n(70.0, 70.0) == pytest.approx(70.0)
+
+    def test_enem_maior_que_p_aplica_formula(self):
+        # N = ((4*60) + (1*80)) / 5 = (240+80)/5 = 64
+        assert calcular_n(60.0, 80.0) == pytest.approx(64.0)
+
+    def test_enem_100_p_0(self):
+        # N = ((4*0) + (1*100)) / 5 = 20
+        assert calcular_n(0.0, 100.0) == pytest.approx(20.0)
+
+    def test_enem_ligeiramente_maior_que_p(self):
+        # N = ((4*50) + (1*51)) / 5 = (200+51)/5 = 50.2
+        assert calcular_n(50.0, 51.0) == pytest.approx(50.2)
+
+
+# ===========================================================================
+# calcular_nf: NF = ((8 × N) + (2 × R)) / 10
+# ===========================================================================
+
+class TestCalcularNF:
+    def test_nota_zero_redacao_zero(self):
+        assert calcular_nf(0.0, 0.0) == pytest.approx(0.0)
+
+    def test_nota_100_redacao_100(self):
+        assert calcular_nf(100.0, 100.0) == pytest.approx(100.0)
+
+    def test_formula_basica(self):
+        # NF = ((8*80) + (2*60)) / 10 = (640+120)/10 = 76
+        assert calcular_nf(80.0, 60.0) == pytest.approx(76.0)
+
+    def test_apenas_redacao_conta_20_por_cento(self):
+        # N=0, R=100 → NF = (0 + 200) / 10 = 20
+        assert calcular_nf(0.0, 100.0) == pytest.approx(20.0)
+
+    def test_apenas_prova_conta_80_por_cento(self):
+        # N=100, R=0 → NF = (800 + 0) / 10 = 80
+        assert calcular_nf(100.0, 0.0) == pytest.approx(80.0)
+
+
+# ===========================================================================
+# calcular_nfc: multiplicadores por pontuação acrescida
+# ===========================================================================
+
+class TestCalcularNFC:
+    def test_nenhuma_situacao_especial(self):
+        assert calcular_nfc(80.0, escola_publica=False, afrodescendente=False) == pytest.approx(80.0)
+
+    def test_so_escola_publica(self):
+        assert calcular_nfc(80.0, escola_publica=True, afrodescendente=False) == pytest.approx(88.0)
+
+    def test_so_afrodescendente(self):
+        assert calcular_nfc(80.0, escola_publica=False, afrodescendente=True) == pytest.approx(82.4)
+
+    def test_afrodescendente_e_escola_publica(self):
+        assert calcular_nfc(80.0, escola_publica=True, afrodescendente=True) == pytest.approx(90.4)
+
+    def test_multiplicador_113_prevalece_sobre_110(self):
+        # Quando ambos são True, usa 1.13 (não 1.10)
+        resultado = calcular_nfc(100.0, escola_publica=True, afrodescendente=True)
+        assert resultado == pytest.approx(113.0)
+
+
+# ===========================================================================
+# calcular_nota_candidato: pipeline completo NPC -> NFC
+# ===========================================================================
+
+class TestCalcularNotaCandidato:
+    def test_pipeline_sem_enem_sem_bonificacao(self):
+        # NPC=30, R=50, sem ENEM, sem bônus
+        # P = 50.0, N = 50.0, NF = (400+100)/10 = 50.0, NFC = 50.0
+        resultado = calcular_nota_candidato(30, 50.0)
+        assert resultado == pytest.approx(50.0)
+
+    def test_pipeline_com_enem_beneficia(self):
+        # NPC=30 → P=50.0; ENEM=80 > P → N=((4*50)+(1*80))/5=56; R=50
+        # NF=((8*56)+(2*50))/10=(448+100)/10=54.8; NFC=54.8 (sem bônus)
+        resultado = calcular_nota_candidato(30, 50.0, enem=80.0)
+        assert resultado == pytest.approx(54.8)
+
+    def test_pipeline_com_escola_publica(self):
+        # NPC=60 → P=100; N=100; R=100; NF=100; NFC=100*1.10=110
+        resultado = calcular_nota_candidato(60, 100.0, escola_publica=True)
+        assert resultado == pytest.approx(110.0)
+
+    def test_pipeline_afrodescendente_e_escola_publica(self):
+        # NPC=60 → NFC=100*1.13=113
+        resultado = calcular_nota_candidato(60, 100.0, escola_publica=True, afrodescendente=True)
+        assert resultado == pytest.approx(113.0)
+
+    def test_nota_arredondada_em_duas_casas(self):
+        resultado = calcular_nota_candidato(40, 33.33)
+        # deve retornar float com no máximo 2 casas decimais de precisão
+        assert isinstance(resultado, float)
+        assert resultado == round(resultado, 2)
+
+
+# ===========================================================================
+# simular_aprovacao: integração com banco de dados (Django fixtures)
+# ===========================================================================
 
 @pytest.mark.django_db
 class TestSimularAprovacao:
@@ -103,3 +252,6 @@ class TestSimularAprovacao:
         self._cria_nota("Classificado", 60.0, posicao=1)
         resultado = simular_aprovacao("paulo", "análise", "noite", 70.0)
         assert resultado["status_texto"] == "APROVADO"
+
+
+

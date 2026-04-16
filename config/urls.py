@@ -18,13 +18,19 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path
 from django.views.generic import RedirectView
-from core.views import dashboard, inicio, calculadora, dicas, sobre
+from core.views import (
+    api_calculadora, api_cursos_por_fatec, api_periodos_por_curso,
+    dashboard, inicio, calculadora, dicas, sobre,
+)
 
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("dashboard/", dashboard, name="dashboard"),
     path("inicio/", inicio, name="inicio"),
     path("calculadora/", calculadora, name="calculadora"),
+    path("api/calculadora/", api_calculadora, name="api_calculadora"),
+    path("api/cursos/", api_cursos_por_fatec, name="api_cursos_por_fatec"),
+    path("api/periodos/", api_periodos_por_curso, name="api_periodos_por_curso"),
     path("dicas/", dicas, name="dicas"),
     path("sobre/", sobre, name="sobre"),
     path("", RedirectView.as_view(pattern_name="inicio"), name="index"),

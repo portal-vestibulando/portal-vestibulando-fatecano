@@ -68,12 +68,53 @@ main h2 {
     margin-bottom: 20px;
 }
 
-.input-group input {
+.grupo-titulo {
+    font-weight: bold;
+    font-size: 0.95rem;
+    text-align: center;
+    margin: 0 0 10px 0;
+}
+
+.bonus-hint {
+    display: block;
+    font-size: 0.75rem;
+    opacity: 0.8;
+    margin-top: 2px;
+    margin-left: 1.6rem;
+}
+
+.preview-multiplicador {
+    margin: 6px 0 0 0;
+    font-size: 0.82rem;
+    font-style: italic;
+    opacity: 0.85;
+    text-align: center;
+}
+
+.referencia-calculo {
+    font-size: 0.8rem;
+    color: #555;
+    margin-top: 12px;
+    text-align: center;
+}
+
+.referencia-calculo a {
+    color: rgb(34, 24, 114);
+    text-decoration: underline;
+}
+
+.referencia-calculo a:hover {
+    color: #2d6f95;
+}
+
+.input-group input,
+.input-group select {
     width: 100%;
     margin-top: 8px;
     padding: 10px 0px 10px 0px;
     border-radius: 6px;
     border: none;
+    box-sizing: border-box;
 }
 
 
