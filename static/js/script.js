@@ -8,7 +8,7 @@ function verificarNota() {
 
     // 2. ALERTA: Verifica se todos os campos estão preenchidos
     if (notaInput === "" || fatec === "" || curso === "" || turno === "") {
-        alert("⚠️ Por favor, preencha todos os campos (Nota, Fatec, Curso e Turno) para realizar o cálculo.");
+        alert("Por favor, preencha todos os campos (Nota, Fatec, Curso e Turno) para realizar o cálculo.");
         return; // Interrompe a função aqui
     }
 
@@ -38,7 +38,7 @@ function verificarNota() {
     let boxStatus = statusTexto.parentElement;
 
     if (nota >= notaCorte) {
-        statusTexto.innerText = "APROVADO ✅";
+        statusTexto.innerText = "APROVADO";
         boxStatus.classList.remove("reprovado");
         boxStatus.classList.add("aprovado");
     } else {

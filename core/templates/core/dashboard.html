@@ -1,7 +1,11 @@
 {% extends 'core/base.html' %}
 {% load static %}
 
-{% block title %}Dashboard - Portal do Fatecano{% endblock %}
+{% block title %}Dashboard — Portal do Fatecano{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+{% endblock %}
 
 {% block content %}
 <main class="dashboard-main">
@@ -14,10 +18,10 @@
     {% if demanda_por_ano %}
         <section class="chart-section">
             <div class="chart-section-header">
-                <h2 style="color: #333; background: none; padding: 0; margin-top: 20px;">
+                <h2 style="color: var(--color-primary); margin-top: 20px;">
                     {% if selected_fatec %}
                         {{ selected_fatec.nome }}
-                        {% if selected_fatec.cidade %}<small style="display: block; font-size: 0.5em; color: #666;">{{ selected_fatec.cidade }}</small>{% endif %}
+                        {% if selected_fatec.cidade %}<small style="display: block; font-size: 0.5em; color: var(--color-secondary);">{{ selected_fatec.cidade }}</small>{% endif %}
                     {% else %}
                         Tendências Históricas — Todas as Fatecs
                     {% endif %}
@@ -28,8 +32,8 @@
             {% include 'core/includes/_dashboard_charts.html' %}
         </section>
     {% else %}
-        <div class="empty-state" style="text-align: center; padding: 50px; background: #f8f9fa; border-radius: 12px; color: #888;">
-            <p style="font-size: 1.2rem;">Nenhum dado de demanda encontrado para os filtros selecionados.</p>
+        <div style="text-align: center; padding: 50px; background: var(--color-surface-low); border-radius: var(--radius-xl); color: var(--color-outline);">
+            <p style="font-size: 1.1rem;">Nenhum dado de demanda encontrado para os filtros selecionados.</p>
         </div>
     {% endif %}
 

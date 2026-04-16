@@ -1,7 +1,209 @@
 {% extends "core/base.html" %}
+{% load static %}
 
-{% block title %}Dicas{% endblock %}
+{% block title %}Dicas de Estudo — Portal do Fatecano{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/dicas.css' %}?v=1.0">
+{% endblock %}
 
 {% block content %}
-<h1>Dicas</h1>
+<main class="base-main">
+    <section class="dicas-hero">
+        <h1 class="dicas-title">Estratégias de Aprovação</h1>
+        <p class="dicas-subtitle">
+            Dicas testadas e aprovadas para maximizar sua nota no Vestibular Fatec. 
+            O segredo não é só estudar muito, é estudar de forma inteligente.
+        </p>
+    </section>
+
+    <div class="tips-container">
+        <!-- Dica 0: Edital -->
+        <article class="tip-card">
+            <div class="tip-card-header">
+                <div class="tip-icon"><span class="material-symbols-outlined">menu_book</span></div>
+                <h2 class="tip-title">0. A Regra de Ouro (Edital)</h2>
+            </div>
+            <div class="tip-card-content">
+                <p>Antes de abrir qualquer livro didático ou resumo, <strong>LEIA e ENTENDA o EDITAL</strong> do processo seletivo.</p>
+                <ul>
+                    <li>É o único documento jurídico que define as regras do que pode ou não cair.</li>
+                    <li>Define critérios definitivos de desclassificação e documentos obrigatórios para matrícula.</li>
+                    <li>Delimita exatamente o peso das matérias que jogam a nota lá para cima, ajudando a traçar seu plano de estudos diário.</li>
+                </ul>
+                <p style="margin-top: 1rem;">O Edital não é burocracia, é a cartilha de como vencer no jogo da aprovação.</p>
+            </div>
+        </article>
+        <!-- Dica 1: O Ciclo de Provas Antigas -->
+        <article class="tip-card">
+            <div class="tip-card-header">
+                <div class="tip-icon"><span class="material-symbols-outlined">autorenew</span></div>
+                <h2 class="tip-title">1. O Ciclo das Provas Antigas (FAT)</h2>
+            </div>
+            <div class="tip-card-content">
+                <p>O método mais eficiente para a Fatec é trabalhar com as provas reais anteriores (produzidas pela <strong>banca FAT</strong>, não IDECAN). O gabarito é seu melhor professor.</p>
+                <ul>
+                    <li><strong>Faça um simulado completo</strong>, cronometrando o seu tempo.</li>
+                    <li><strong>Analise agressivamente o erro:</strong> Descubra se errou por falta de <em>atenção</em> ou falta de <em>conceito base</em>.</li>
+                    <li><strong>Falta de Atenção:</strong> É simples, mas não é fácil. Pratique foco, leitura cuidadosa do enunciado e revisão das marcações.</li>
+                    <li><strong>Falta de Conceito:</strong> Você tropeçou ao <em>entender a pergunta</em>, <em>evoluir o raciocínio</em> ou <em>concluir a resposta</em>? Independentemente de qual passo, procure focar na teoria desse tema, utilize materiais de ensino médio e faça questões parecidas até solidificar.</li>
+                </ul>
+                <p style="margin-top: 1rem;"><strong>Dica:</strong> Repita esse ciclo constantemente.</p>
+            </div>
+        </article>
+
+        <!-- Dica 2: Hacker da Redação -->
+        <article class="tip-card">
+            <div class="tip-card-header">
+                <div class="tip-icon"><span class="material-symbols-outlined">edit_document</span></div>
+                <h2 class="tip-title">2. Engenharia Reversa da Redação</h2>
+            </div>
+            <div class="tip-card-content">
+                <p>A redação possui um peso significativo e critérios bem estabelecidos. Para garantir uma pontuação altíssima, você deve jogar o jogo da banca examinadora:</p>
+                <ul>
+                    <li><strong>Mapeie o Sucesso:</strong> Procure redações antigas da Fatec que tiraram boas notas e estude os fatores em comum (nuances, tipo de argumento, clareza).</li>
+                    <li><strong>Use I.A a seu favor:</strong> Pegue os critérios exatos de correção contidos no Edital Oficial. Escreva sua redação e peça para uma Inteligência Artificial (ChatGPT, Gemini, Grok, etc.) avaliá-la usando rigorosamente esses critérios. Compare e corrija as fraquezas apontadas.</li>
+                </ul>
+            </div>
+        </article>
+
+        <!-- Dica 3: Gestão de Tempo e Prova -->
+        <article class="tip-card">
+            <div class="tip-card-header">
+                <div class="tip-icon"><span class="material-symbols-outlined">timer</span></div>
+                <h2 class="tip-title">3. Gestão Inteligente no Dia "D"</h2>
+            </div>
+            <div class="tip-card-content">
+                <p>O relógio é o seu maior inimigo. O tempo mal gerido pode zerar sua prova nas matérias de peso.</p>
+                <ul>
+                    <li><strong>Não duele com questões:</strong> Se travou por mais de 3 minutos, pule. Garanta todas as questões fáceis primeiro e depois volte para as "pedreiras".</li>
+                    <li><strong>Gerencie sua energia:</strong> A fadiga mental reduzirá drasticamente sua interpretação na segunda metade da prova. Lembre-se de levar água e um chocolate/snack rápido para pausas estratégicas de alguns segundos.</li>
+                    <li><strong>Peso das matérias:</strong> Foque e confira duas vezes as áreas que você sabe que tem maior facilidade e que mais impactam sua nota final calculada pelo Edital.</li>
+                </ul>
+            </div>
+        </article>
+
+        <!-- Acervo de Provas -->
+        <section class="provas-highlight">
+            <span class="material-symbols-outlined bg-icon">history_edu</span>
+            <h2 class="provas-title">Acervo Oficial de Provas (FAT)</h2>
+            <p class="provas-description">
+                Acesse o repositório organizado por ano acadêmico. Baixe todo o material necessário e aplique o Ciclo de Provas Antigas para garantir sua aprovação.
+            </p>
+            
+            <div class="exams-grid">
+                <!-- 2026 -->
+                <div class="exam-card">
+                    <div class="exam-year">2026</div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">1º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202619102/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202619102/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2025 -->
+                <div class="exam-card">
+                    <div class="exam-year">2025</div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">2º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202528719/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202528719/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2024 -->
+                <div class="exam-card">
+                    <div class="exam-year">2024</div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">1º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202415903/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202415903/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">2º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202426517/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202426517/Gabarito_retificado.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2023 -->
+                <div class="exam-card">
+                    <div class="exam-year">2023</div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">1º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202315287/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202315287/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">2º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202327519/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202327519/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2022 / 2020 -->
+                <div class="exam-card">
+                    <div class="exam-year">2022 / 2020</div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">2022 - 2º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202228712/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202228712/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">2020 - 1º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202016520/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/202016520/Gabarito-retificado.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2019 -->
+                <div class="exam-card">
+                    <div class="exam-year">2019</div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">1º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/201916513/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/201916513/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                    <div class="exam-semester">
+                        <span class="exam-semester-title">2º Semestre</span>
+                        <div class="exam-links">
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/201928914/Prova.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">picture_as_pdf</span> Prova</a>
+                            <a href="https://fatweb.s3.amazonaws.com/vestibularfatec/gabarito/201928914/Gabarito.pdf?v=2.1" target="_blank"><span class="material-symbols-outlined">done_all</span> Gabarito</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Acervo Referência -->
+            </div>
+            
+            <p class="reference-disclaimer">
+                Links de prova e gabarito extraídos diretamente e gentilmente hospedados pelo repositório oficial em <a href="https://vestibular.fatec.sp.gov.br/provas-gabaritos/" target="_blank" rel="noopener noreferrer">vestibular.fatec.sp.gov.br/provas-gabaritos</a>
+            </p>
+        </section>
+
+    </div>
+</main>
+{% endblock %}
+
+{% block footer %}
+    {% include "core/includes/_footer.html" %}
 {% endblock %}

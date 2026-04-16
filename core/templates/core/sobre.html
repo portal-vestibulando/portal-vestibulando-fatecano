@@ -1,7 +1,153 @@
 {% extends "core/base.html" %}
+{% load static %}
 
-{% block title %}Sobre{% endblock %}
+{% block title %}Sobre — Portal do Fatecano{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/sobre.css' %}">
+{% endblock %}
 
 {% block content %}
-<h1>Sobre</h1>
+<main class="base-main">
+    <section class="sobre-hero">
+        <h1 class="sobre-title">Portal do Fatecano</h1>
+        <p class="sobre-subtitle">
+            Projeto Integrador em Computação I(2026).
+            <br>
+            Desenvolvido por alunos de Engenharia de Computação, Ciência de Dados e Bacharelado em Tecnologia da
+            Informação da Univesp.
+        </p>
+    </section>
+
+    <section class="team-section">
+        <h2 style="font-weight: 800; margin-bottom: 2rem; color: var(--color-primary); text-align: center;">Nossa Equipe
+        </h2>
+
+        <div class="team-grid">
+            <!-- Andressa -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Andressa&backgroundColor=d5e3ff&textColor=001e40"
+                        alt="Andressa">
+                </div>
+                <div>
+                    <h3 class="team-name">Andressa</h3>
+                    <span class="team-role">Desenvolvedora</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- Leandro -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Leandro&backgroundColor=ffdbca&textColor=723610"
+                        alt="Leandro">
+                </div>
+                <div>
+                    <h3 class="team-name">Leandro</h3>
+                    <span class="team-role">Desenvolvedor</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- Mayra -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Mayra&backgroundColor=d4edda&textColor=1b6e2e"
+                        alt="Mayra">
+                </div>
+                <div>
+                    <h3 class="team-name">Mayra</h3>
+                    <span class="team-role">Desenvolvedora</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- Mariana -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Mariana&backgroundColor=fff3cd&textColor=7a4f00"
+                        alt="Mariana">
+                </div>
+                <div>
+                    <h3 class="team-name">Mariana</h3>
+                    <span class="team-role">Desenvolvedora</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- João -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=João&backgroundColor=e6e8e9&textColor=191c1d"
+                        alt="João">
+                </div>
+                <div>
+                    <h3 class="team-name">João</h3>
+                    <span class="team-role">Desenvolvedor</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- Nathállya -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Nathállya&backgroundColor=d5e3ff&textColor=001e40"
+                        alt="Nathállya">
+                </div>
+                <div>
+                    <h3 class="team-name">Nathállya</h3>
+                    <span class="team-role">Desenvolvedora</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- Patrick -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Patrick&backgroundColor=ffdbca&textColor=723610"
+                        alt="Patrick">
+                </div>
+                <div>
+                    <h3 class="team-name">Patrick</h3>
+                    <span class="team-role">Desenvolvedor</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+
+            <!-- Rodrigo -->
+            <div class="team-card">
+                <div class="team-avatar">
+                    <img src="https://api.dicebear.com/7.x/initials/svg?seed=Rodrigo&backgroundColor=d4edda&textColor=1b6e2e"
+                        alt="Rodrigo">
+                </div>
+                <div>
+                    <h3 class="team-name">Rodrigo</h3>
+                    <span class="team-role">Desenvolvedor</span>
+                </div>
+                <div class="team-socials">
+                    <a href="#" title="LinkedIn"><span class="material-symbols-outlined">link</span></a>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block footer %}
+    {% include "core/includes/_footer.html" %}
 {% endblock %}

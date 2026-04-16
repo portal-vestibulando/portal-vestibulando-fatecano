@@ -11,25 +11,32 @@
         {% for curso_fatec in cursos_fatec %}
             <article class="course-card {% if selected_curso_fatec %}expanded{% endif %}" onclick="this.classList.toggle('expanded')">
                 <div class="course-card-header">
-                    <h3 style="margin: 0; color: #333; flex-shrink: 0;">{{ curso_fatec.curso.nome }} <span style="font-weight: normal; color: #888; font-size: 0.9rem;">({{ curso_fatec.periodo }})</span></h3>
+                    <div class="cch-title">
+                        <h3>{{ curso_fatec.curso.nome }}</h3>
+                        <span>({{ curso_fatec.periodo }})</span>
+                    </div>
                     
-                    <div style="display: flex; gap: 20px; align-items: center; margin-left: auto; padding-right: 25px;">
+                    <div class="cch-badges">
                         {% if not curso_fatec.notas_de_corte.all %}
-                            <span style="font-size: 0.7rem; color: #999; border: 1px solid #ddd; padding: 2px 8px; border-radius: 4px; font-weight: bold; background: #fff;">SEM NOTA DE CORTE</span>
+                            <span class="status-tag off">Sem Corte</span>
                         {% endif %}
                         {% if curso_fatec.codigo_curso %}
-                            <span style="font-size: 0.8rem; color: #666; white-space: nowrap;"><strong>Código:</strong> {{ curso_fatec.codigo_curso }}</span>
+                            <span class="status-tag neutral">Cód: {{ curso_fatec.codigo_curso }}</span>
                         {% endif %}
-                        <span class="badge {% if curso_fatec.ativo %}badge-green{% else %}badge-red{% endif %}" style="min-width: 70px; text-align: center;">
-                            {{ curso_fatec.ativo|yesno:"ATIVO,INATIVO" }}
+                        <span class="status-tag {% if curso_fatec.ativo %}on{% else %}off{% endif %}">
+                            {{ curso_fatec.ativo|yesno:"Ativo,Inativo" }}
                         </span>
+                        <span class="material-symbols-outlined accordion-icon">expand_more</span>
                     </div>
                 </div>
                 
                 <div class="course-content">
                     <div class="course-tables-grid">
-                        <div>
-                            <h4 style="margin-top: 0; font-size: 1rem; color: #1a73e8; border-left: 3px solid #1a73e8; padding-left: 10px;">Histórico de Demanda</h4>
+                        <div class="ctg-panel">
+                            <div class="ctg-header primary">
+                                <span class="material-symbols-outlined">trending_up</span>
+                                <h4>Histórico de Demanda</h4>
+                            </div>
                             <div class="table-responsive">
                             <table class="data-table">
                                 <thead>
@@ -46,43 +53,48 @@
                                             <td>{{ demanda.ano }}/{{ demanda.semestre }}</td>
                                             <td>{{ demanda.vagas }}</td>
                                             <td>{{ demanda.inscritos }}</td>
-                                            <td style="font-weight: bold;">{{ demanda.demanda|floatformat:2 }}</td>
+                                            <td class="td-highlight">{{ demanda.demanda|floatformat:2 }}</td>
                                         </tr>
                                     {% empty %}
-                                        <tr><td colspan="4" style="padding: 15px; color: #999; text-align: center;">Sem dados de demanda.</td></tr>
+                                        <tr><td colspan="4" class="td-empty">Sem dados de demanda registrados.</td></tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
                             </div>
                         </div>
 
-                        <div>
-                            <h4 style="margin-top: 0; font-size: 1rem; color: #e65100; border-left: 3px solid #e65100; padding-left: 10px;">Notas de Corte</h4>
+                        <div class="ctg-panel">
+                            <div class="ctg-header secondary">
+                                <span class="material-symbols-outlined">fact_check</span>
+                                <h4>Notas de Corte</h4>
+                            </div>
                             <div class="table-responsive">
                             <table class="data-table">
                                 <thead>
                                     <tr>
                                         <th>Ano/Sem</th>
                                         <th>Nota</th>
-                                        <th>Pos.</th>
+                                        <th>Posição</th>
                                         <th>Situação</th>
-                                        <th>Bônus</th>
+                                        <th>Sistema</th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     {% for nota in curso_fatec.notas_de_corte.all|dictsortreversed:"ano" %}
                                         <tr>
                                             <td>{{ nota.ano }}/{{ nota.semestre }}</td>
-                                            <td style="font-weight: bold; color: #e65100;">{{ nota.nota }}</td>
+                                            <td class="td-highlight highlight-accent">{{ nota.nota }}</td>
                                             <td>#{{ nota.posicao }}</td>
-                                            <td><span style="font-size: 0.8rem;">{{ nota.situacao }}</span></td>
+                                            <td><span class="sit-bag">{{ nota.situacao|truncatechars:15 }}</span></td>
                                             <td>
-                                                {% if nota.afro %}<span title="Afro" style="background: #eee; padding: 2px 4px; border-radius: 3px;">A</span>{% endif %}
-                                                {% if nota.escola_publica %}<span title="Escola Pública" style="background: #eee; padding: 2px 4px; border-radius: 3px;">P</span>{% endif %}
+                                                <div class="sys-badges">
+                                                    {% if nota.afro %}<span class="sys-bdg afro">Afro</span>{% endif %}
+                                                    {% if nota.escola_publica %}<span class="sys-bdg pub">Pública</span>{% endif %}
+                                                </div>
                                             </td>
                                         </tr>
                                     {% empty %}
-                                        <tr><td colspan="5" style="padding: 20px; color: #b71c1c; text-align: center; background: #fff5f5; font-weight: bold;">INFO: Sem nota de corte registrada para este curso.</td></tr>
+                                        <tr><td colspan="5" class="td-empty td-error">INFO: Sem nota de corte registrada para este curso. Consulte o site oficial.</td></tr>
                                     {% endfor %}
                                 </tbody>
                             </table>

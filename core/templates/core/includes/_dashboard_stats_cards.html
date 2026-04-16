@@ -1,16 +1,25 @@
 {% if ultimo_periodo %}
 <div class="stats-grid">
-    <div class="stat-card vagas">
-        <div class="stat-label">Vagas ({{ ultimo_periodo.ano }}/{{ ultimo_periodo.semestre }})</div>
-        <div class="stat-value" style="color: #1a73e8;">{{ ultimo_periodo.total_vagas }}</div>
+    <div class="stat-card bento-card vagas">
+        <div class="stat-icon-wrapper"><span class="material-symbols-outlined">school</span></div>
+        <div class="stat-content">
+            <div class="stat-label">Vagas oferecidas <small>({{ ultimo_periodo.ano }}/{{ ultimo_periodo.semestre }})</small></div>
+            <div class="stat-value">{{ ultimo_periodo.total_vagas }}</div>
+        </div>
     </div>
-    <div class="stat-card inscritos">
-        <div class="stat-label">Inscritos ({{ ultimo_periodo.ano }}/{{ ultimo_periodo.semestre }})</div>
-        <div class="stat-value" style="color: #e65100;">{{ ultimo_periodo.total_inscritos }}</div>
+    <div class="stat-card bento-card inscritos">
+        <div class="stat-icon-wrapper"><span class="material-symbols-outlined">group</span></div>
+        <div class="stat-content">
+            <div class="stat-label">Total Inscritos <small>({{ ultimo_periodo.ano }}/{{ ultimo_periodo.semestre }})</small></div>
+            <div class="stat-value">{{ ultimo_periodo.total_inscritos }}</div>
+        </div>
     </div>
-    <div class="stat-card demanda">
-        <div class="stat-label">Demanda Média ({{ ultimo_periodo.ano }}/{{ ultimo_periodo.semestre }})</div>
-        <div class="stat-value" style="color: #2e7d32;">{{ ultimo_periodo.media_demanda|floatformat:2 }}</div>
+    <div class="stat-card bento-card demanda">
+        <div class="stat-icon-wrapper"><span class="material-symbols-outlined">trending_up</span></div>
+        <div class="stat-content">
+            <div class="stat-label">Demanda Média <small>({{ ultimo_periodo.ano }}/{{ ultimo_periodo.semestre }})</small></div>
+            <div class="stat-value">{{ ultimo_periodo.media_demanda|floatformat:2 }}</div>
+        </div>
     </div>
 </div>
 {% endif %}

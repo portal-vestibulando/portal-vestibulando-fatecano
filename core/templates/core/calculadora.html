@@ -20,7 +20,8 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/calculadora.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.1">
+    <link rel="stylesheet" href="{% static 'css/calculadora.css' %}?v=1.1">
 </head>
 <body>
 <!-- Google Tag Manager (noscript) -->
@@ -28,11 +29,11 @@
 height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
-<div class="calc-shell">
+<div class="page-shell">
 
-    {% include "core/includes/_calc_header.html" %}
+    {% include "core/includes/_header.html" %}
 
-    <div class="calc-body">
+    <div class="page-body">
 
         <main class="calc-main">
             <div class="calc-inner"
@@ -58,11 +59,13 @@ height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
             </div>{# /calc-inner #}
         </main>
 
-    </div>{# /calc-body #}
+    </div>{# /page-body #}
 
-</div>{# /calc-shell #}
+    {% include "core/includes/_footer.html" %}
 
-{% include "core/includes/_calc_bottom_nav.html" %}
+</div>{# /page-shell #}
+
+{% include "core/includes/_bottom_nav.html" %}
 
 <script src="{% static 'js/calculadora.js' %}"></script>
 </body>

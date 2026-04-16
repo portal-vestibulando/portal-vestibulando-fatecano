@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="pt-br">
+<html lang="pt-BR">
 <head>
     <!-- Google Tag Manager -->
     <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
@@ -9,33 +9,38 @@
     'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
     })(window,document,'script','dataLayer','GTM-5S9BT999');</script>
     <!-- End Google Tag Manager -->
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Portal do Fatecano{% endblock %}</title>
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+
     <link rel="shortcut icon" href="{% static 'img/F3.png' %}" type="image/x-icon">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.1">
+    {% block extra_css %}{% endblock %}
 </head>
 <body>
     <!-- Google Tag Manager (noscript) -->
     <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5S9BT999"
     height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
     <!-- End Google Tag Manager (noscript) -->
-    <header>
-        <img src="{% static 'img/favicon.ico' %}" alt="Fatec">
-        <nav>
-            <a href="{% url 'inicio' %}">Início</a>
-            <a href="{% url 'calculadora' %}">Calculadora</a>
-            <a href="{% url 'dicas' %}">Dicas</a>
-            <a href="{% url 'sobre' %}">Sobre</a>
-            <a href="{% url 'dashboard' %}">Dashboard</a>
-        </nav>
-    </header>
 
-    {% block content %}{% endblock %}
+    <div class="page-shell">
 
-    <footer>
-        <p>@ 2026 Portal do Fatecano Simplificado</p>
-    </footer>
+        {% include "core/includes/_header.html" %}
+
+        <div class="page-body">
+            {% block content %}{% endblock %}
+        </div>
+        
+        {% block footer %}{% endblock %}
+
+        {% include "core/includes/_bottom_nav.html" %}
+
+    </div>
 
     {% block scripts %}{% endblock %}
 </body>

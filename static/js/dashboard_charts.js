@@ -41,8 +41,8 @@
             data: {
                 labels: anos,
                 datasets: [
-                    { label: 'Vagas', data: vagas, backgroundColor: 'rgba(26, 115, 232, 0.7)' },
-                    { label: 'Inscritos', data: inscritos, backgroundColor: 'rgba(230, 81, 0, 0.7)' },
+                    { label: 'Vagas', data: vagas, backgroundColor: 'rgba(0, 51, 102, 0.7)' },
+                    { label: 'Inscritos', data: inscritos, backgroundColor: 'rgba(179, 38, 30, 0.7)' },
                 ],
             },
             options: chartOptions,
@@ -59,8 +59,8 @@
                 datasets: [{
                     label: 'Demanda Média',
                     data: demanda,
-                    borderColor: 'rgba(46, 125, 50, 1)',
-                    backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                    borderColor: 'rgba(0, 75, 135, 1)',
+                    backgroundColor: 'rgba(0, 75, 135, 0.1)',
                     fill: true,
                     tension: 0.3,
                 }],
@@ -79,8 +79,8 @@
                 datasets: [{
                     label: 'Nota de Corte',
                     data: valoresNotas,
-                    backgroundColor: 'rgba(230, 81, 0, 0.7)',
-                    borderColor: 'rgba(230, 81, 0, 1)',
+                    backgroundColor: 'rgba(0, 51, 102, 0.7)',
+                    borderColor: 'rgba(0, 51, 102, 1)',
                     borderWidth: 1
                 }],
             },

@@ -1,0 +1,32 @@
+{% load static %}
+<!-- _header.html: Header genérico com glassmorphism — compartilhado entre páginas standalone -->
+<!-- O link ativo é determinado por request.resolver_match.url_name -->
+<header class="header">
+    <a href="{% url 'inicio' %}" class="header-brand">
+        <img src="{% static 'img/favicon.ico' %}" alt="Fatec">
+        <span>Portal do Fatecano</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Navegação principal">
+        <a href="{% url 'inicio' %}"
+           {% if request.resolver_match.url_name == 'inicio' %}class="active" aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined">home</span> Início
+        </a>
+        <a href="{% url 'calculadora' %}"
+           {% if request.resolver_match.url_name == 'calculadora' %}class="active" aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined">calculate</span> Calculadora
+        </a>
+        <a href="{% url 'dashboard' %}"
+           {% if request.resolver_match.url_name == 'dashboard' %}class="active" aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined">bar_chart</span> Dashboard
+        </a>
+        <a href="{% url 'dicas' %}"
+           {% if request.resolver_match.url_name == 'dicas' %}class="active" aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined">tips_and_updates</span> Dicas
+        </a>
+        <a href="{% url 'sobre' %}"
+           {% if request.resolver_match.url_name == 'sobre' %}class="active" aria-current="page"{% endif %}>
+            <span class="material-symbols-outlined">info</span> Sobre
+        </a>
+    </nav>
+</header>

@@ -377,7 +377,9 @@ function renderGeral(container, data, nfc) {
             Você passaria em ${Math.round((data.taxa_sucesso/100)*data.total_cursos)} dos ${data.total_cursos} oferecidos.
         </p>
 
-        <h4 class="calc-list-title calc-text-success">✅ Top Cursos com Folga</h4>
+        <h4 class="calc-list-title calc-text-success" style="display: flex; align-items: center; gap: 0.3rem;">
+            <span class="material-symbols-outlined">check_circle</span> Top Cursos com Folga (2026.1)
+        </h4>
         <div class="calc-simple-list">
             ${data.aprovados_top.map(c => `
                 <div class="calc-simple-item approved">
@@ -387,7 +389,9 @@ function renderGeral(container, data, nfc) {
             `).join('')}
         </div>
 
-        <h4 class="calc-list-title calc-text-danger" style="margin-top: 1.5rem">❌ Quase Lá (Menor Margem)</h4>
+        <h4 class="calc-list-title calc-text-danger" style="margin-top: 1.5rem; display: flex; align-items: center; gap: 0.3rem;">
+            <span class="material-symbols-outlined">cancel</span> Quase Lá (Menor Margem)
+        </h4>
         <div class="calc-simple-list">
             ${data.reprovados_quase.map(c => `
                 <div class="calc-simple-item reproved">
