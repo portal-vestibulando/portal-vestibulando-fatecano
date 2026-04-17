@@ -69,7 +69,7 @@ class DemandaQuerySet(models.QuerySet):
 
     def top_fatecs(self, ano, semestre, limit=10):
         return self.filter(ano=ano, semestre=semestre).values(
-            "curso_fatec__fatec__nome"
+            "curso_fatec__fatec__id", "curso_fatec__fatec__nome"
         ).annotate(
             media_demanda=Avg("demanda")
         ).order_by("-media_demanda")[:limit]

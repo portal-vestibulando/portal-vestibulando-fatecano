@@ -1,26 +1,30 @@
 <section class="ranking-section">
     <div class="ranking-card bento-card">
-        <h3>Ranking: Cursos Mais Concorridos</h3>
+        <h3>Ranking: Cursos Mais Concorridos {% if ultimo_periodo %}<span class="periodo-badge">{{ ultimo_periodo.ano }}.{{ ultimo_periodo.semestre }}</span>{% endif %}</h3>
         <ul class="ranking-list">
             {% for item in top_cursos %}
             <li class="ranking-item">
-                <div class="ranking-item-titles">
-                    <div class="ri-course">{{ item.curso_fatec.curso.nome }}</div>
-                    <small class="ri-fatec">{{ item.curso_fatec.fatec.nome }}</small>
-                </div>
-                <span class="demand-tag" style="background: var(--color-error-container); color: var(--color-error);">{{ item.demanda|floatformat:2 }} cv</span>
+                <a href="{% url 'dashboard' %}?fatec_id={{ item.curso_fatec.fatec.id }}&curso_fatec_id={{ item.curso_fatec.id }}" class="ranking-link">
+                    <div class="ranking-item-titles">
+                        <div class="ri-course">{{ item.curso_fatec.curso.nome }}</div>
+                        <small class="ri-fatec">{{ item.curso_fatec.fatec.nome }}</small>
+                    </div>
+                    <span class="demand-tag" style="background: var(--color-error-container); color: var(--color-error);">{{ item.demanda|floatformat:2 }} cv</span>
+                </a>
             </li>
             {% endfor %}
         </ul>
     </div>
 
     <div class="ranking-card bento-card">
-        <h3>Fatecs: Maior Demanda Média</h3>
+        <h3>Fatecs: Maior Demanda Média {% if ultimo_periodo %}<span class="periodo-badge">{{ ultimo_periodo.ano }}.{{ ultimo_periodo.semestre }}</span>{% endif %}</h3>
         <ul class="ranking-list">
             {% for item in top_fatecs %}
             <li class="ranking-item">
-                <span class="ri-course">{{ item.curso_fatec__fatec__nome }}</span>
-                <span class="demand-tag" style="background: var(--color-primary); color: #ffffff;">{{ item.media_demanda|floatformat:2 }} m</span>
+                <a href="{% url 'dashboard' %}?fatec_id={{ item.curso_fatec__fatec__id }}" class="ranking-link">
+                    <span class="ri-course">{{ item.curso_fatec__fatec__nome }}</span>
+                    <span class="demand-tag" style="background: var(--color-primary); color: #ffffff;">{{ item.media_demanda|floatformat:2 }} m</span>
+                </a>
             </li>
             {% endfor %}
         </ul>

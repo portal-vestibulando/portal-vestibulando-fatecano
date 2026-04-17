@@ -147,6 +147,14 @@ main.dashboard-main {
 
 .ranking-card h3 { color: var(--color-primary); margin-bottom: 1.5rem; }
 
+.periodo-badge {
+    font-size: 0.6em;
+    font-weight: 500;
+    opacity: 0.55;
+    vertical-align: middle;
+    margin-left: 0.4em;
+}
+
 .ranking-list { list-style: none !important; padding: 0 !important; margin: 0 !important; display: flex; flex-direction: column; gap: 0.5rem; }
 
 .ranking-item {
@@ -157,6 +165,25 @@ main.dashboard-main {
     background: var(--color-surface-low);
     border-radius: var(--radius-lg);
     box-shadow: 0 1px 4px rgba(0,0,0,0.02);
+}
+
+.ranking-link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    width: 100%;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.15s, transform 0.1s;
+}
+
+.ranking-item:has(.ranking-link):hover {
+    background: var(--color-surface-high);
+    cursor: pointer;
+}
+
+.ranking-item:has(.ranking-link):active {
+    transform: scale(0.99);
 }
 
 .ranking-item-titles { display: flex; flex-direction: column; gap: 0.2rem; }

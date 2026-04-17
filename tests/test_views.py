@@ -47,7 +47,7 @@ class TestViews:
         content = response.content.decode("utf-8")
         assert f"Informações da Unidade: {self.fatec1.nome}" in content
         assert self.curso.nome in content
-        assert "Código:</strong> 123" in content
+        assert "Cód: 123" in content
 
     def test_dashboard_view_invalid_fatec_id(self, client):
         """Testa se a view lida bem com um ID de Fatec inexistente."""
