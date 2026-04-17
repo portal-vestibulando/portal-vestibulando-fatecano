@@ -10,7 +10,14 @@ from .models import Fatec, CursoFatec, Demanda, NotaCorte
 
 
 def inicio(request):
-    return render(request, 'core/inicio.html')
+    ultima_demanda = Demanda.objects.order_by('-ano', '-semestre').first()
+    stats = {
+        'total_fatecs': Fatec.objects.count(),
+        'total_cursos': CursoFatec.objects.filter(ativo=True).values('curso').distinct().count(),
+        'total_ofertas': CursoFatec.objects.filter(ativo=True).count(),
+        'ultimo_periodo': f"{ultima_demanda.ano}.{ultima_demanda.semestre}" if ultima_demanda else '—',
+    }
+    return render(request, 'core/inicio.html', {'stats': stats})
 
 
 @ensure_csrf_cookie
