@@ -102,18 +102,6 @@ class Command(BaseCommand):
         ano_classificados = options["ano_classificados"]
         semestre_classificados = options["semestre_classificados"]
 
-        # Filtro temporário: apenas Fatecs da região metropolitana
-        metropolitana_path = base_dir / "data" / "metropolitana.txt"
-        fatecs_permitidas = set()
-        with open(metropolitana_path, encoding="utf-8") as f:
-            for line in f:
-                line = line.strip()
-                if not line:
-                    continue
-                # Formato: "Cidade - Fatec Nome - Subtítulo" → pega a parte após o primeiro " - "
-                fatec_raw = line.split(" - ", 1)[1] if " - " in line else line
-                fatecs_permitidas.add(normalize_fatec_name(fatec_raw))
-
         # ------------------------------------------------------------------ #
         #  DEMANDA                                                             #
         # ------------------------------------------------------------------ #
@@ -129,9 +117,6 @@ class Command(BaseCommand):
                     curso_nome_bruto = row["curso"].strip()
 
                     fatec_nome = normalize_fatec_name(fatec_nome_bruto)
-                    if fatec_nome not in fatecs_permitidas:
-                        continue
-
                     curso_nome = normalize_curso_name(curso_nome_bruto)
                     periodo = row.get("periodo", "").strip().title()
 
@@ -172,9 +157,6 @@ class Command(BaseCommand):
                 nome_extraido_raw = nome_extraido_raw.split(" - ", 1)[1].strip()
 
             fatec_nome = normalize_fatec_name(nome_extraido_raw)
-            if fatec_nome not in fatecs_permitidas:
-                continue
-
             fatec, _ = Fatec.objects.get_or_create(nome=fatec_nome)
 
             with open(file_path, "r", encoding="utf-8-sig") as f:

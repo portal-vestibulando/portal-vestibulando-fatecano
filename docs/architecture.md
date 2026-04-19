@@ -119,12 +119,11 @@ CSVs de Demanda (2007–2026)
     └─▶ resolver_curso_fatec()    # busca ou cria CursoFatec (sem codigo_curso)
     └─▶ Demanda.update_or_create()
 
-PDFs → CSVs de Classificados (2026/1)          # via scripts/classificados_pdf_para_csv.py
-    └─▶ extrai classificados E suplentes (campo situacao preservado)
-    └─▶ normalization.fatecs.normalize_fatec_name()
-    └─▶ normalization.cursos.normalize_curso_name()
-    └─▶ filtro: apenas Fatecs em data/metropolitana.txt
-    └─▶ resolver_curso()          # mesmo fluxo
+L122- PDFs → CSVs de Classificados (2026/1)          # via scripts/classificados_pdf_para_csv.py
+L123-     └─▶ extrai classificados E suplentes (campo situacao preservado)
+L124-     └─▶ normalization.fatecs.normalize_fatec_name()
+L125-     └─▶ normalization.cursos.normalize_curso_name()
+L126-     └─▶ resolver_curso()          # mesmo fluxo
     └─▶ resolver_curso_fatec()    # preenche codigo_curso se ainda estava vazio
     └─▶ NotaCorte.update_or_create()  # salva situacao, nota, afro, escola_publica
 ```
