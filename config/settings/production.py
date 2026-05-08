@@ -1,4 +1,4 @@
-import os
+from decouple import config
 
 from .base import *
 
@@ -10,14 +10,13 @@ SESSION_COOKIE_SECURE = True
 CSRF_COOKIE_SECURE = True
 SECURE_BROWSER_XSS_FILTER = True
 
-_allowed_hosts_env = os.environ.get("ALLOWED_HOSTS", "")
-ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(",") if h.strip()] or [
-    "localhost",
-    "127.0.0.1",
-]
+# ALLOWED_HOSTS já é lido via decouple em base.py — não redefinir aqui.
 
-_csrf_origins_env = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
-CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins_env.split(",") if o.strip()]
+CSRF_TRUSTED_ORIGINS = [
+    o.strip()
+    for o in config("CSRF_TRUSTED_ORIGINS", default="").split(",")
+    if o.strip()
+]
 
 MIDDLEWARE.insert(0, "django.middleware.gzip.GZipMiddleware")
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
