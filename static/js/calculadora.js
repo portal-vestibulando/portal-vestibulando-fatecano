@@ -300,8 +300,8 @@ function verificarNota() {
         },
         body: JSON.stringify({
             nota:  nfc,
-            fatec: elFatec.options[elFatec.selectedIndex].text,
-            curso: elCurso.options[elCurso.selectedIndex].text,
+            fatec: elFatec.value ? elFatec.options[elFatec.selectedIndex].text : "",
+            curso: elCurso.value ? elCurso.options[elCurso.selectedIndex].text : "",
             turno: elPeriodo.value,
         }),
     })
@@ -323,6 +323,7 @@ function verificarNota() {
         }
         
         elResultReal.classList.add("visible");
+        document.getElementById("btn-resetar").style.display = "";
     })
     .catch(() => showErro("Erro de conexão. Tente novamente."))
     .finally(() => {
@@ -336,15 +337,31 @@ function verificarNota() {
 // ==========================================
 
 function renderEspecifico(container, data, nfc) {
+    const periodo = data.historico_cortes[0].periodo;
+
+    const cardPosicao = `<div class="calc-result-card">
+        <p class="calc-result-card-label">Sua Posição Estimada (${periodo})</p>
+        <p class="calc-result-card-value">#${data.posicao_estimada}º</p>
+    </div>`;
+
+    const cardPontos = data.status_texto !== "APROVADO" && data.pontos_para_classificado > 0
+        ? `<div class="calc-result-card">
+               <p class="calc-result-card-label">Pontos para Classificação</p>
+               <p class="calc-result-card-value">+${data.pontos_para_classificado.toFixed(2)}</p>
+           </div>`
+        : "";
+
     container.innerHTML = `
         <div class="calc-result-card">
             <p class="calc-result-card-label">Sua Nota Final</p>
             <p class="calc-result-card-value">${nfc.toFixed(2)}</p>
         </div>
         <div class="calc-result-card">
-            <p class="calc-result-card-label">Nota de Corte (${data.historico_cortes[0].periodo})</p>
+            <p class="calc-result-card-label">Nota de Corte (${periodo})</p>
             <p class="calc-result-card-value">${data.nota_corte_exibicao}</p>
         </div>
+        ${cardPosicao}
+        ${cardPontos}
         <div class="calc-result-status status-${data.classe_cor}" id="result-status">
             <p class="calc-result-status-label">Status</p>
             <p class="calc-result-status-value">${data.status_texto}</p>
@@ -352,13 +369,12 @@ function renderEspecifico(container, data, nfc) {
         <div class="calc-historico" style="display: block;">
             <p class="calc-historico-title">Histórico de Notas de Corte</p>
             <table class="calc-historico-table">
-                <thead><tr><th>Período</th><th>Corte</th><th>Suplente</th></tr></thead>
+                <thead><tr><th>Período</th><th>Corte</th></tr></thead>
                 <tbody>
                     ${data.historico_cortes.map(h => `
                         <tr>
                             <td>${h.periodo}</td>
                             <td>${h.nota_corte !== null ? h.nota_corte.toFixed(2) : '-'}</td>
-                            <td>${h.nota_suplente !== null ? h.nota_suplente.toFixed(2) : '-'}</td>
                         </tr>
                     `).join('')}
                 </tbody>
@@ -418,7 +434,8 @@ function renderFatec(container, data, nfc) {
         html += `<h4 class="calc-list-title calc-text-success">Aprovado:</h4><div class="calc-simple-list">`;
         html += data.aprovados.map(c => `
             <div class="calc-simple-item approved">
-                <strong>${c.curso}</strong> (${c.turno})
+                <strong>${c.curso}</strong> (${c.turno})<br>
+                <small>Corte: ${c.nota_corte.toFixed(2)} — Sobrou ${(nfc - c.nota_corte).toFixed(2)} pts</small>
             </div>
         `).join('');
         html += `</div>`;
@@ -428,7 +445,8 @@ function renderFatec(container, data, nfc) {
         html += `<h4 class="calc-list-title calc-text-danger" style="margin-top: 1.5rem">Reprovado:</h4><div class="calc-simple-list">`;
         html += data.reprovados.map(c => `
             <div class="calc-simple-item reproved">
-                <strong>${c.curso}</strong> (${c.turno})
+                <strong>${c.curso}</strong> (${c.turno})<br>
+                <small>Corte: ${c.nota_corte.toFixed(2)} — Faltou ${(c.nota_corte - nfc).toFixed(2)} pts</small>
             </div>
         `).join('');
         html += `</div>`;
@@ -454,3 +472,110 @@ function renderCurso(container, data, nfc) {
         </div>
     `;
 }
+
+// ==========================================
+// PERSISTÊNCIA DE FORMULÁRIO (localStorage)
+// ==========================================
+
+const STORAGE_KEY = "calc_form_state";
+
+function salvarEstado() {
+    sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+        npc:             elNPC.value,
+        redacao:         elRedacao.value,
+        usa_enem:        elUsaEnem.checked,
+        enem:            elEnem.value,
+        escola_publica:  elEscola.checked,
+        afrodescendente: elAfro.checked,
+        fatec_id:        elFatec.value,
+        curso_id:        elCurso.value,
+        periodo_id:      elPeriodo.value,
+    }));
+}
+
+async function restaurarEstado() {
+    let estado;
+    try { estado = JSON.parse(sessionStorage.getItem(STORAGE_KEY)); } catch { return; }
+    if (!estado) return;
+
+    // Campos simples
+    elNPC.value     = estado.npc     || "";
+    elRedacao.value = estado.redacao || "";
+    elEscola.checked = !!estado.escola_publica;
+    elAfro.checked   = !!estado.afrodescendente;
+
+    if (estado.usa_enem && estado.enem) {
+        elUsaEnem.checked = true;
+        elEnemField.classList.add("visible");
+        elEnem.value = estado.enem;
+    }
+
+    atualizarPreview();
+
+    // Cascade: fatec → cursos → periodos
+    if (!estado.fatec_id) return;
+    elFatec.value = estado.fatec_id;
+    atualizarBotao();
+
+    if (!estado.curso_id) return;
+
+    const cursosData = await fetch(`${URL_CURSOS}?fatec_id=${estado.fatec_id}`).then(r => r.json()).catch(() => null);
+    if (!cursosData || cursosData.erro || !cursosData.cursos.length) return;
+
+    limparSelect(elCurso, "-- Selecione --");
+    cursosData.cursos.forEach(c => {
+        const opt = document.createElement("option");
+        opt.value = c["curso__id"];
+        opt.textContent = c["curso__nome"];
+        elCurso.appendChild(opt);
+    });
+    elGrupoCurso.style.display = "";
+    elCurso.value = estado.curso_id;
+    atualizarBotao();
+
+    if (!estado.periodo_id) return;
+
+    const periodosData = await fetch(`${URL_PERIODOS}?fatec_id=${estado.fatec_id}&curso_id=${estado.curso_id}`).then(r => r.json()).catch(() => null);
+    if (!periodosData || periodosData.erro || !periodosData.periodos.length) return;
+
+    limparSelect(elPeriodo, "-- Selecione --");
+    periodosData.periodos.forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = opt.textContent = p;
+        elPeriodo.appendChild(opt);
+    });
+    elGrupoPeriodo.style.display = "";
+    elPeriodo.value = estado.periodo_id;
+    atualizarBotao();
+}
+
+function resetarFormulario() {
+    sessionStorage.removeItem(STORAGE_KEY);
+
+    elNPC.value = "";
+    elRedacao.value = "";
+    elEnem.value = "";
+    elUsaEnem.checked = false;
+    elEnemField.classList.remove("visible");
+    elEscola.checked = false;
+    elAfro.checked = false;
+
+    elFatec.selectedIndex = 0;
+    limparSelect(elCurso, "-- Selecione --");
+    limparSelect(elPeriodo, "-- Selecione --");
+    elGrupoCurso.style.display = "none";
+    elGrupoPeriodo.style.display = "none";
+
+    document.getElementById("btn-resetar").style.display = "none";
+    esconderResultado();
+    atualizarPreview();
+    atualizarBotao();
+}
+
+document.getElementById("btn-resetar").addEventListener("click", resetarFormulario);
+
+// Salvar em cada mudança (após os listeners originais já registrados)
+[elNPC, elRedacao, elEnem].forEach(el => el.addEventListener("input", salvarEstado));
+[elUsaEnem, elEscola, elAfro, elFatec, elCurso, elPeriodo].forEach(el => el.addEventListener("change", salvarEstado));
+
+restaurarEstado();

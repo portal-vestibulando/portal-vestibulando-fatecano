@@ -74,7 +74,12 @@ class TestSimularAprovacao:
         resultado = simular_aprovacao("São Paulo", "Análise", "Noite", 60.0)
         assert resultado["status_texto"] == "SUPLENTE"
         assert resultado["classe_cor"] == "suplente"
-        assert resultado["nota_corte_exibicao"] == 55.0
+        # nota_corte_exibicao sempre mostra a nota de corte real (aprovação)
+        assert resultado["nota_corte_exibicao"] == 65.0
+        # posição 2 pois só 65.0 está acima de 60.0
+        assert resultado["posicao_estimada"] == 2
+        # faltam 5 pontos para ser classificado (65.0 - 60.0)
+        assert resultado["pontos_para_classificado"] == 5.0
 
     def test_suplente_exatamente_na_nota_minima_suplente(self):
         self._cria_nota("Classificado", 65.0, posicao=1)
@@ -139,8 +144,8 @@ class TestSimularAprovacao:
         from django.db import connection
         with CaptureQueriesContext(connection) as ctx:
             simular_aprovacao("São Paulo", "Análise", "Noite", 70.0)
-        # 1 get curso_fatec + 1 periodos + 1 historico agregado = 3 queries fixas
-        assert len(ctx.captured_queries) <= 3, (
+        # 1 get curso_fatec + 1 periodos + 1 historico agregado + 1 posicao = 4 queries fixas
+        assert len(ctx.captured_queries) <= 4, (
             f"N+1 detectado: {len(ctx.captured_queries)} queries para 4 semestres"
         )
 

@@ -170,16 +170,34 @@ def simular_aprovacao_especifica(nome_fatec, nome_curso, periodo, nota_candidato
     nota_corte_oficial = recente["nota_corte"] or 0
     nota_minima_suplente = recente["nota_suplente"] or nota_corte_oficial
 
+    ano_recente, sem_recente = list(agregado.keys())[0]
+    posicao_estimada = (
+        NotaCorte.objects.filter(
+            curso_fatec=curso_fatec,
+            ano=ano_recente,
+            semestre=sem_recente,
+            nota__gt=nota_candidato,
+        ).count()
+        + 1
+    )
+    pontos_para_classificado = (
+        round(nota_corte_oficial - nota_candidato, 2)
+        if nota_candidato < nota_corte_oficial
+        else 0
+    )
+
     base = {
         "tipo_analise": "especifico",
         "nota_corte_exibicao": nota_corte_oficial,
+        "posicao_estimada": posicao_estimada,
+        "pontos_para_classificado": pontos_para_classificado,
         "historico_cortes": historico_cortes,
     }
 
     if nota_candidato >= nota_corte_oficial:
         return {**base, "status_texto": "APROVADO", "classe_cor": "aprovado"}
     if nota_candidato >= nota_minima_suplente:
-        return {**base, "nota_corte_exibicao": nota_minima_suplente, "status_texto": "SUPLENTE", "classe_cor": "suplente"}
+        return {**base, "status_texto": "SUPLENTE", "classe_cor": "suplente"}
     return {**base, "status_texto": "REPROVADO", "classe_cor": "reprovado"}
 
 
