@@ -1,346 +1,302 @@
+{% extends "core/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="pt-BR">
 
-<head>
-    <!-- Google Tag Manager -->
-    <script>(function (w, d, s, l, i) {
-            w[l] = w[l] || []; w[l].push({
-                'gtm.start':
-                    new Date().getTime(), event: 'gtm.js'
-            }); var f = d.getElementsByTagName(s)[0],
-                j = d.createElement(s), dl = l != 'dataLayer' ? '&l=' + l : ''; j.async = true; j.src =
-                    'https://www.googletagmanager.com/gtm.js?id=' + i + dl; f.parentNode.insertBefore(j, f);
-        })(window, document, 'script', 'dataLayer', 'GTM-5S9BT999');</script>
-    <!-- End Google Tag Manager -->
+{% block title %}Início — Portal do Fatecano{% endblock %}
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description"
-        content="Portal do Fatecano — simule sua aprovação no Vestibular Fatec, consulte o dashboard de demanda e acesse dicas de estudo.">
-    <title>Início — Portal do Fatecano</title>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/inicio.css' %}?v=1.2">
+{% endblock %}
 
-    <link rel="shortcut icon" href="{% static 'img/F3.png' %}" type="image/x-icon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
-        rel="stylesheet">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-        rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.2">
-    <link rel="stylesheet" href="{% static 'css/inicio.css' %}?v=1.2">
-</head>
+{% block content %}
+<main class="inicio-main">
+    <div class="inicio-inner">
 
-<body>
-    <!-- Google Tag Manager (noscript) -->
-    <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5S9BT999" height="0" width="0"
-            style="display:none;visibility:hidden"></iframe></noscript>
-    <!-- End Google Tag Manager (noscript) -->
+        <!-- ===== Seção Hero ===== -->
+        <section class="inicio-hero" aria-labelledby="hero-title">
 
-    <div class="page-shell">
+            <div class="inicio-hero-text">
+                <h1 id="hero-title">Em busca da Aprovação Garantida.</h1>
+                <p>
+                    Bem-vindo ao <strong>Portal do Fatecano</strong>. Simule suas notas
+                    baseadas no <a
+                        href="https://assets.fatvestibulares.com.br/vestibularfatec/documentos/2SEM-26/ManualCandidato.pdf?id=202621"
+                        target="_blank" rel="noopener noreferrer"
+                        style="color: var(--color-primary); text-decoration: underline; font-weight: 600;">Anexo
+                        II do edital</a>, vasculhe nosso Dashboard analítico de concorrência por município e
+                    acerte em cheio no seu futuro como Fatecano.
+                </p>
+                <div class="inicio-hero-actions">
+                    <a href="{% url 'calculadora' %}" class="btn-primary">
+                        <span class="material-symbols-outlined">calculate</span>
+                        Simular minha nota
+                    </a>
+                    <a href="{% url 'dashboard' %}" class="btn-primary btn-dashboard">
+                        <span class="material-symbols-outlined">analytics</span>
+                        Dashboard das Demandas
+                    </a>
+                    <a href="{% url 'dicas' %}" class="btn-primary btn-dicas">
+                        <span class="material-symbols-outlined">lightbulb</span>
+                        Dicas de Estudo
+                    </a>
+                </div>
+            </div>
 
-        {% include "core/includes/_header.html" %}
+            <div class="inicio-hero-visual">
+                <div class="fatecs-carousel" id="heroCarousel">
+                    <div class="carousel-slide active">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-sao-paulo.jpg"
+                            alt="Fatec São Paulo" width="800" height="450" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec São Paulo</p>
+                            <p class="caption-subtitle">A mais antiga — São Paulo</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/IMG_5447.jpg"
+                            alt="Fatec Baixada Santista" width="800" height="450" loading="lazy" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec Baixada Santista</p>
+                            <p class="caption-subtitle">Litoral Paulista — Santos</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-sao-jose-dos-campos.jpg"
+                            alt="Fatec São José dos Campos" width="800" height="450" loading="lazy" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec São José dos Campos</p>
+                            <p class="caption-subtitle">Polo Tecnológico — S. J. C.</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/50603700_1022920661249010_7753951879649820672_n.jpg"
+                            alt="Fatec Campinas" width="800" height="450" loading="lazy" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec Campinas</p>
+                            <p class="caption-subtitle">Interior Paulista — Campinas</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-sorocaba.jpg"
+                            alt="Fatec Sorocaba" width="800" height="450" loading="lazy" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec Sorocaba</p>
+                            <p class="caption-subtitle">Referência Regional — Sorocaba</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/FATEC-Bauru.jpeg"
+                            alt="Fatec Bauru" width="800" height="450" loading="lazy" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec Bauru</p>
+                            <p class="caption-subtitle">Coração de SP — Bauru</p>
+                        </div>
+                    </div>
+                    <div class="carousel-slide">
+                        <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-ribeirao-preto.jpg"
+                            alt="Fatec Ribeirão Preto" width="800" height="450" loading="lazy" decoding="async">
+                        <div class="carousel-caption">
+                            <p class="caption-title">Fatec Ribeirão Preto</p>
+                            <p class="caption-subtitle">Agronegócio — Ribeirão Preto</p>
+                        </div>
+                    </div>
+                    <div class="carousel-controls">
+                        <div class="carousel-indicator active" data-slide="0"></div>
+                        <div class="carousel-indicator" data-slide="1"></div>
+                        <div class="carousel-indicator" data-slide="2"></div>
+                        <div class="carousel-indicator" data-slide="3"></div>
+                        <div class="carousel-indicator" data-slide="4"></div>
+                        <div class="carousel-indicator" data-slide="5"></div>
+                        <div class="carousel-indicator" data-slide="6"></div>
+                    </div>
+                </div>
+            </div>
 
-        <div class="page-body">
-            <main class="inicio-main">
-                <div class="inicio-inner">
+        </section>
 
-                    <!-- ===== Seção Hero ===== -->
-                    <section class="inicio-hero" aria-labelledby="hero-title">
+        <!-- ===== Bento Grid ===== -->
+        <section aria-label="Funcionalidades do portal">
+            <div class="bento-grid">
 
-                        <div class="inicio-hero-text">
-                            <h1 id="hero-title">Em busca da Aprovação Garantida.</h1>
-                            <p>
-                                Bem-vindo ao <strong>Portal do Fatecano</strong>. Simule suas notas
-                                baseadas no <a
-                                    href="https://assets.fatvestibulares.com.br/vestibularfatec/documentos/2SEM-26/ManualCandidato.pdf?id=202621"
-                                    target="_blank" rel="noopener noreferrer"
-                                    style="color: var(--color-primary); text-decoration: underline; font-weight: 600;">Anexo
-                                    II do edital</a>, vasculhe nosso Dashboard analítico de concorrência por município e
-                                acerte em cheio no seu futuro como Fatecano.
-                            </p>
-                            <div class="inicio-hero-actions">
-                                <a href="{% url 'calculadora' %}" class="btn-primary">
-                                    <span class="material-symbols-outlined">calculate</span>
-                                    Simular minha nota
-                                </a>
-                                <a href="{% url 'dashboard' %}" class="btn-primary btn-dashboard">
-                                    <span class="material-symbols-outlined">analytics</span>
-                                    Dashboard das Demandas
-                                </a>
-                                <a href="{% url 'dicas' %}" class="btn-primary btn-dicas">
-                                    <span class="material-symbols-outlined">lightbulb</span>
-                                    Dicas de Estudo
-                                </a>
+                <!-- Card: Top 10 Demandas -->
+                <article class="bento-card bento-card--courses">
+                    <h2>Top 10 Demandas <span style="font-size:0.6em; font-weight:500; opacity:0.6; vertical-align:middle;">(Base 2026.1)</span></h2>
+                    <div class="course-list">
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">engineering</span><span
+                                    class="name">Engenharia Civil<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        São Paulo</small></span></div>
+                            <span class="demand-tag">50.40 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span
+                                    class="name">ADS<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        Zona Leste</small></span></div>
+                            <span class="demand-tag">32.84 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span
+                                    class="name">ADS<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        São Paulo</small></span></div>
+                            <span class="demand-tag">29.76 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span class="name">ADS
+                                    (Vespertino)<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        São Paulo</small></span></div>
+                            <span class="demand-tag">24.66 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span
+                                    class="name">ADS<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        Mogi Das Cruzes</small></span></div>
+                            <span class="demand-tag">23.20 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">store</span><span class="name">Gestão
+                                    Empresarial<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        São Paulo</small></span></div>
+                            <span class="demand-tag">21.40 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span
+                                    class="name">ADS<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        Carapicuíba</small></span></div>
+                            <span class="demand-tag">21.36 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span
+                                    class="name">ADS<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        Zona Sul</small></span></div>
+                            <span class="demand-tag">17.52 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">campaign</span><span
+                                    class="name">Marketing<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        Sebrae</small></span></div>
+                            <span class="demand-tag">17.35 c/v</span>
+                        </div>
+                        <div class="course-item">
+                            <div class="course-item-left"><span
+                                    class="material-symbols-outlined">code</span><span
+                                    class="name">ADS<small
+                                        style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
+                                        Ipiranga</small></span></div>
+                            <span class="demand-tag">15.68 c/v</span>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- Card: Como usar o Portal -->
+                <article class="bento-card bento-card--how">
+                    <h2>Como usar o Portal</h2>
+                    <div class="how-steps">
+                        <div class="how-step">
+                            <span class="how-step-num">01</span>
+                            <div class="how-step-content">
+                                <strong>Simule sua nota</strong>
+                                <span>Acesse a Calculadora e insira seus acertos.</span>
                             </div>
                         </div>
-
-                        <div class="inicio-hero-visual">
-                            <div class="fatecs-carousel" id="heroCarousel">
-                                <div class="carousel-slide active">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-sao-paulo.jpg"
-                                        alt="Fatec São Paulo">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec São Paulo</p>
-                                        <p class="caption-subtitle">A mais antiga — São Paulo</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-slide">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/IMG_5447.jpg"
-                                        alt="Fatec Baixada Santista">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec Baixada Santista</p>
-                                        <p class="caption-subtitle">Litoral Paulista — Santos</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-slide">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-sao-jose-dos-campos.jpg"
-                                        alt="Fatec São José dos Campos">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec São José dos Campos</p>
-                                        <p class="caption-subtitle">Polo Tecnológico — S. J. C.</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-slide">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/50603700_1022920661249010_7753951879649820672_n.jpg"
-                                        alt="Fatec Campinas">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec Campinas</p>
-                                        <p class="caption-subtitle">Interior Paulista — Campinas</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-slide">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-sorocaba.jpg"
-                                        alt="Fatec Sorocaba">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec Sorocaba</p>
-                                        <p class="caption-subtitle">Referência Regional — Sorocaba</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-slide">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/FATEC-Bauru.jpeg"
-                                        alt="Fatec Bauru">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec Bauru</p>
-                                        <p class="caption-subtitle">Coração de SP — Bauru</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-slide">
-                                    <img src="https://bkpsitecpsnew.blob.core.windows.net/uploadsitecps/sites/1/2020/10/fatec-ribeirao-preto.jpg"
-                                        alt="Fatec Ribeirão Preto">
-                                    <div class="carousel-caption">
-                                        <p class="caption-title">Fatec Ribeirão Preto</p>
-                                        <p class="caption-subtitle">Agronegócio — Ribeirão Preto</p>
-                                    </div>
-                                </div>
-                                <div class="carousel-controls">
-                                    <div class="carousel-indicator active" data-slide="0"></div>
-                                    <div class="carousel-indicator" data-slide="1"></div>
-                                    <div class="carousel-indicator" data-slide="2"></div>
-                                    <div class="carousel-indicator" data-slide="3"></div>
-                                    <div class="carousel-indicator" data-slide="4"></div>
-                                    <div class="carousel-indicator" data-slide="5"></div>
-                                    <div class="carousel-indicator" data-slide="6"></div>
-                                </div>
+                        <div class="how-step">
+                            <span class="how-step-num">02</span>
+                            <div class="how-step-content">
+                                <strong>Compare com os cortes</strong>
+                                <span>Veja se sua nota supera a nota de corte do curso desejado.</span>
                             </div>
                         </div>
-
-                    </section>
-
-                    <!-- ===== Bento Grid ===== -->
-                    <section aria-label="Funcionalidades do portal">
-                        <div class="bento-grid">
-
-                            <!-- Card: Top 10 Demandas -->
-                            <article class="bento-card bento-card--courses">
-                                <h2>Top 10 Demandas <span style="font-size:0.6em; font-weight:500; opacity:0.6; vertical-align:middle;">(Base 2026.1)</span></h2>
-                                <div class="course-list">
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">engineering</span><span
-                                                class="name">Engenharia Civil<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    São Paulo</small></span></div>
-                                        <span class="demand-tag">50.40 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span
-                                                class="name">ADS<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    Zona Leste</small></span></div>
-                                        <span class="demand-tag">32.84 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span
-                                                class="name">ADS<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    São Paulo</small></span></div>
-                                        <span class="demand-tag">29.76 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span class="name">ADS
-                                                (Vespertino)<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    São Paulo</small></span></div>
-                                        <span class="demand-tag">24.66 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span
-                                                class="name">ADS<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    Mogi Das Cruzes</small></span></div>
-                                        <span class="demand-tag">23.20 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">store</span><span class="name">Gestão
-                                                Empresarial<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    São Paulo</small></span></div>
-                                        <span class="demand-tag">21.40 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span
-                                                class="name">ADS<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    Carapicuíba</small></span></div>
-                                        <span class="demand-tag">21.36 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span
-                                                class="name">ADS<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    Zona Sul</small></span></div>
-                                        <span class="demand-tag">17.52 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">campaign</span><span
-                                                class="name">Marketing<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    Sebrae</small></span></div>
-                                        <span class="demand-tag">17.35 c/v</span>
-                                    </div>
-                                    <div class="course-item">
-                                        <div class="course-item-left"><span
-                                                class="material-symbols-outlined">code</span><span
-                                                class="name">ADS<small
-                                                    style="display:block;font-size:0.7em;opacity:0.7;margin-top:2px;">Fatec
-                                                    Ipiranga</small></span></div>
-                                        <span class="demand-tag">15.68 c/v</span>
-                                    </div>
-                                </div>
-                            </article>
-
-                            <!-- Card: Como usar o Portal -->
-                            <article class="bento-card bento-card--how">
-                                <h2>Como usar o Portal</h2>
-                                <div class="how-steps">
-                                    <div class="how-step">
-                                        <span class="how-step-num">01</span>
-                                        <div class="how-step-content">
-                                            <strong>Simule sua nota</strong>
-                                            <span>Acesse a Calculadora e insira seus acertos.</span>
-                                        </div>
-                                    </div>
-                                    <div class="how-step">
-                                        <span class="how-step-num">02</span>
-                                        <div class="how-step-content">
-                                            <strong>Compare com os cortes</strong>
-                                            <span>Veja se sua nota supera a nota de corte do curso desejado.</span>
-                                        </div>
-                                    </div>
-                                    <div class="how-step">
-                                        <span class="how-step-num">03</span>
-                                        <div class="how-step-content">
-                                            <strong>Explore o Dashboard</strong>
-                                            <span>Analise a demanda histórica por FATEC e curso.</span>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="inicio-stats">
-                                    <div class="inicio-stat">
-                                        <span class="material-symbols-outlined">location_city</span>
-                                        <strong>{{ stats.total_fatecs }}</strong>
-                                        <span>Unidades Fatec</span>
-                                    </div>
-                                    <div class="inicio-stat">
-                                        <span class="material-symbols-outlined">menu_book</span>
-                                        <strong>{{ stats.total_cursos }}</strong>
-                                        <span>Cursos disponíveis</span>
-                                    </div>
-                                    <div class="inicio-stat">
-                                        <span class="material-symbols-outlined">event_seat</span>
-                                        <strong>{{ stats.total_ofertas }}</strong>
-                                        <span>Ofertas de turmas</span>
-                                    </div>
-                                    <div class="inicio-stat">
-                                        <span class="material-symbols-outlined">calendar_month</span>
-                                        <strong>{{ stats.ultimo_periodo }}</strong>
-                                        <span>Último período</span>
-                                    </div>
-                                </div>
-                            </article>
-
+                        <div class="how-step">
+                            <span class="how-step-num">03</span>
+                            <div class="how-step-content">
+                                <strong>Explore o Dashboard</strong>
+                                <span>Analise a demanda histórica por FATEC e curso.</span>
+                            </div>
                         </div>
-                    </section>
+                    </div>
 
-                </div>{# /inicio-inner #}
-            </main>
-        </div>{# /page-body #}
+                    <div class="inicio-stats">
+                        <div class="inicio-stat">
+                            <span class="material-symbols-outlined">location_city</span>
+                            <strong>{{ stats.total_fatecs }}</strong>
+                            <span>Unidades Fatec</span>
+                        </div>
+                        <div class="inicio-stat">
+                            <span class="material-symbols-outlined">menu_book</span>
+                            <strong>{{ stats.total_cursos }}</strong>
+                            <span>Cursos disponíveis</span>
+                        </div>
+                        <div class="inicio-stat">
+                            <span class="material-symbols-outlined">event_seat</span>
+                            <strong>{{ stats.total_ofertas }}</strong>
+                            <span>Ofertas de turmas</span>
+                        </div>
+                        <div class="inicio-stat">
+                            <span class="material-symbols-outlined">calendar_month</span>
+                            <strong>{{ stats.ultimo_periodo }}</strong>
+                            <span>Último período</span>
+                        </div>
+                    </div>
+                </article>
 
-        <!-- Footer -->
-        {% include "core/includes/_footer.html" %}
+            </div>
+        </section>
 
-    </div>{# /page-shell #}
+    </div>
+</main>
+{% endblock %}
 
-    <script>
-        // Lógica do Carrossel de Fatecs
-        document.addEventListener("DOMContentLoaded", () => {
-            const slides = document.querySelectorAll('.carousel-slide');
-            const indicators = document.querySelectorAll('.carousel-indicator');
-            let currentIndex = 0;
-            let playInterval;
+{% block scripts %}
+<script>
+    // Lógica do Carrossel de Fatecs
+    document.addEventListener("DOMContentLoaded", () => {
+        const slides = document.querySelectorAll('.carousel-slide');
+        const indicators = document.querySelectorAll('.carousel-indicator');
+        let currentIndex = 0;
+        let playInterval;
 
-            function goToSlide(index) {
-                slides[currentIndex].classList.remove('active');
-                indicators[currentIndex].classList.remove('active');
-                currentIndex = index;
-                slides[currentIndex].classList.add('active');
-                indicators[currentIndex].classList.add('active');
-            }
+        function goToSlide(index) {
+            slides[currentIndex].classList.remove('active');
+            indicators[currentIndex].classList.remove('active');
+            currentIndex = index;
+            slides[currentIndex].classList.add('active');
+            indicators[currentIndex].classList.add('active');
+        }
 
-            function nextSlide() {
-                let nextIndex = (currentIndex + 1) % slides.length;
-                goToSlide(nextIndex);
-            }
+        function nextSlide() {
+            let nextIndex = (currentIndex + 1) % slides.length;
+            goToSlide(nextIndex);
+        }
 
-            indicators.forEach((ind, index) => {
-                ind.addEventListener('click', () => {
-                    goToSlide(index);
-                    resetInterval();
-                });
+        indicators.forEach((ind, index) => {
+            ind.addEventListener('click', () => {
+                goToSlide(index);
+                resetInterval();
             });
-
-            function resetInterval() {
-                clearInterval(playInterval);
-                playInterval = setInterval(nextSlide, 4500);
-            }
-
-            playInterval = setInterval(nextSlide, 4500);
         });
-    </script>
 
-    {% include "core/includes/_bottom_nav.html" %}
+        function resetInterval() {
+            clearInterval(playInterval);
+            playInterval = setInterval(nextSlide, 4500);
+        }
 
-</body>
-
-</html>
+        playInterval = setInterval(nextSlide, 4500);
+    });
+</script>
+{% endblock %}

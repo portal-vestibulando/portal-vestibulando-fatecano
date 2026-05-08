@@ -90,8 +90,9 @@ body {
 }
 
 .header-brand img {
-    height: 32px;
-    width: auto;
+    height: 24px;
+    width: 24px;
+    object-fit: contain;
 }
 
 .header-brand span {

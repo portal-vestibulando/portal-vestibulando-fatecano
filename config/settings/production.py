@@ -19,6 +19,7 @@ ALLOWED_HOSTS = [h.strip() for h in _allowed_hosts_env.split(",") if h.strip()] 
 _csrf_origins_env = os.environ.get("CSRF_TRUSTED_ORIGINS", "")
 CSRF_TRUSTED_ORIGINS = [o.strip() for o in _csrf_origins_env.split(",") if o.strip()]
 
+MIDDLEWARE.insert(0, "django.middleware.gzip.GZipMiddleware")
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
 
 STORAGES = {

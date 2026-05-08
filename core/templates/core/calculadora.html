@@ -1,72 +1,42 @@
+{% extends "core/base.html" %}
 {% load static %}
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <!-- Google Tag Manager -->
-    <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-    new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-    j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-    'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-    })(window,document,'script','dataLayer','GTM-5S9BT999');</script>
-    <!-- End Google Tag Manager -->
 
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Calcule sua nota final do Vestibular Fatec com base no Anexo II do edital e veja suas chances de aprovação.">
-    <title>Calculadora de Notas — Portal do Fatecano</title>
+{% block title %}Calculadora de Notas — Portal do Fatecano{% endblock %}
 
-    <link rel="shortcut icon" href="{% static 'img/F3.png' %}" type="image/x-icon">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}?v=1.1">
-    <link rel="stylesheet" href="{% static 'css/calculadora.css' %}?v=1.1">
-</head>
-<body>
-<!-- Google Tag Manager (noscript) -->
-<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-5S9BT999"
-height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<!-- End Google Tag Manager (noscript) -->
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/calculadora.css' %}?v=1.1">
+{% endblock %}
 
-<div class="page-shell">
+{% block content %}
+<main class="calc-main">
+    <div class="calc-inner"
+         id="calc-root"
+         data-url-cursos="{% url 'api_cursos_por_fatec' %}"
+         data-url-periodos="{% url 'api_periodos_por_curso' %}"
+         data-url-calc="{% url 'api_calculadora' %}">
 
-    {% include "core/includes/_header.html" %}
+        <header class="calc-page-header">
+            <h1>Simulador de Aprovação</h1>
+            <p>Calcule sua nota final com base no sistema de pontuação oficial da FATEC. Insira seus acertos e verifique suas chances.</p>
+        </header>
 
-    <div class="page-body">
+        <div id="calc-error" class="calc-error" role="alert"></div>
 
-        <main class="calc-main">
-            <div class="calc-inner"
-                 id="calc-root"
-                 data-url-cursos="{% url 'api_cursos_por_fatec' %}"
-                 data-url-periodos="{% url 'api_periodos_por_curso' %}"
-                 data-url-calc="{% url 'api_calculadora' %}">
+        <div class="calc-grid">
+            {% include "core/includes/_calc_form.html" %}
+            {% include "core/includes/_calc_result_panel.html" %}
+        </div>
 
-                <header class="calc-page-header">
-                    <h1>Simulador de Aprovação</h1>
-                    <p>Calcule sua nota final com base no sistema de pontuação oficial da FATEC. Insira seus acertos e verifique suas chances.</p>
-                </header>
+        {% include "core/includes/_calc_info_cards.html" %}
 
-                <div id="calc-error" class="calc-error" role="alert"></div>
+    </div>{# /calc-inner #}
+</main>
+{% endblock %}
 
-                <div class="calc-grid">
-                    {% include "core/includes/_calc_form.html" %}
-                    {% include "core/includes/_calc_result_panel.html" %}
-                </div>
-
-                {% include "core/includes/_calc_info_cards.html" %}
-
-            </div>{# /calc-inner #}
-        </main>
-
-    </div>{# /page-body #}
-
+{% block footer %}
     {% include "core/includes/_footer.html" %}
+{% endblock %}
 
-</div>{# /page-shell #}
-
-{% include "core/includes/_bottom_nav.html" %}
-
+{% block scripts %}
 <script src="{% static 'js/calculadora.js' %}"></script>
-</body>
-</html>
+{% endblock %}
