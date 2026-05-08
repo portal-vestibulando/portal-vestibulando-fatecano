@@ -1,12 +1,14 @@
 # Executando o projeto
-- [Setup](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#setup-inicial-todos-os-ambientes)
-- [Setup Linux/Mac](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-linux--macos)
-- [Setup Windows](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-windows)
-- [Setup Docker](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-docker)
-- [Setup Docker Compose](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#com-docker-compose)
-- [Variaveis de ambiente](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#vari%C3%A1veis-de-ambiente)
-- [Acessando o sistema](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#acessando-o-sistema)
-- [Manipulando o Banco de Dados](https://github.com/dre-decoder-bi/portal-vestibulando-fatecano/edit/main/docs/setup.md#%EF%B8%8F-manipula%C3%A7%C3%A3o-do-banco-de-dados)
+- [Pré-requisitos](#pré-requisitos)
+- [Atalhos rápidos via Makefile](#atalhos-rápidos-via-makefile)
+- [Setup inicial (todos os ambientes)](#setup-inicial-todos-os-ambientes)
+- [Com Linux / macOS](#com-linux--macos)
+- [Com Windows](#com-windows)
+- [Com Docker](#com-docker)
+- [Com Docker Compose](#com-docker-compose)
+- [Variáveis de ambiente](#variáveis-de-ambiente)
+- [Acessando o sistema](#acessando-o-sistema)
+- [Manipulação do Banco de Dados](#-manipulação-do-banco-de-dados)
 ## Pré-requisitos
 
 - Python 3.12+
