@@ -2,73 +2,10 @@ from core.models import CursoFatec, NotaCorte
 
 
 # ---------------------------------------------------------------------------
-# Funções de cálculo conforme Anexo II
-# ---------------------------------------------------------------------------
-
-def calcular_p(npc: float) -> float:
-    """
-    Converte o número de acertos na prova objetiva (NPC, de 0 a 60) em nota P (0 a 100).
-    P = (100 × NPC) / 60
-    """
-    return (100 * npc) / 60
-
-
-def calcular_n(p: float, enem: float | None = None) -> float:
-    """
-    Calcula a nota final da parte objetiva (N), opcionalmente beneficiada pela nota do ENEM.
-    N = ((4 × P) + (1 × ENEM)) / 5  se ENEM > P
-    N = P                             se ENEM <= P ou ENEM não informado
-    """
-    if enem is not None and enem > p:
-        return ((4 * p) + (1 * enem)) / 5
-    return p
-
-
-def calcular_nf(n: float, r: float) -> float:
-    """
-    Calcula a nota final da prova (NF), combinando a parte objetiva (N) e a redação (R).
-    NF = ((8 × N) + (2 × R)) / 10
-    """
-    return ((8 * n) + (2 * r)) / 10
-
-
-def calcular_nfc(nf: float, escola_publica: bool, afrodescendente: bool) -> float:
-    """
-    Aplica a Pontuação Acrescida para obter a Nota Final do Candidato (NFC).
-    Critérios:
-       × 1,13  → afrodescendente E escola pública integral
-       × 1,10  → NÃO afrodescendente E escola pública integral
-       × 1,03  → afrodescendente (sem escola pública)
-       × 1,00  → nenhuma das situações anteriores
-    """
-    if afrodescendente and escola_publica:
-        return nf * 1.13
-    if escola_publica:
-        return nf * 1.10
-    if afrodescendente:
-        return nf * 1.03
-    return nf
-
-
-def calcular_nota_candidato(
-    npc: float,
-    r: float,
-    enem: float | None = None,
-    escola_publica: bool = False,
-    afrodescendente: bool = False,
-) -> float:
-    """
-    Pipeline completo: NPC + R + ENEM (opcional) → NFC.
-    Retorna a Nota Final do Candidato (NFC) arredondada em 2 casas decimais.
-    """
-    p = calcular_p(npc)
-    n = calcular_n(p, enem)
-    nf = calcular_nf(n, r)
-    return round(calcular_nfc(nf, escola_publica, afrodescendente), 2)
-
-
-# ---------------------------------------------------------------------------
 # Lógica de simulação de aprovação (cruza NFC com histórico do banco)
+#
+# O cálculo da NFC (Anexo II do edital) acontece no front-end —
+# ver static/js/calculadora.js. Aqui o backend recebe a nota já pronta.
 # ---------------------------------------------------------------------------
 
 def get_corte_periodo():
