@@ -112,6 +112,38 @@ class TestSimularAprovacao:
         resultado = simular_aprovacao("paulo", "análise", "noite", 70.0)
         assert resultado["status_texto"] == "APROVADO"
 
+    # --- Histórico completo ---
+
+    def test_historico_retorna_todos_os_semestres(self):
+        for ano in [2024, 2025, 2026]:
+            NotaCorte.objects.create(
+                curso_fatec=self.curso_fatec, ano=ano, semestre=1,
+                posicao=1, situacao="Classificado", nota=60.0 + ano - 2024,
+            )
+        resultado = simular_aprovacao("São Paulo", "Análise", "Noite", 70.0)
+        assert len(resultado["historico_cortes"]) == 3
+        assert resultado["historico_cortes"][0]["periodo"] == "2026/1"
+
+    def test_n_mais_1_queries_especifico(self):
+        """Com múltiplos semestres, deve usar queries fixas independente do histórico."""
+        for ano in [2023, 2024, 2025, 2026]:
+            NotaCorte.objects.create(
+                curso_fatec=self.curso_fatec, ano=ano, semestre=1,
+                posicao=1, situacao="Classificado", nota=65.0,
+            )
+            NotaCorte.objects.create(
+                curso_fatec=self.curso_fatec, ano=ano, semestre=1,
+                posicao=2, situacao="Suplente", nota=55.0,
+            )
+        from django.test.utils import CaptureQueriesContext
+        from django.db import connection
+        with CaptureQueriesContext(connection) as ctx:
+            simular_aprovacao("São Paulo", "Análise", "Noite", 70.0)
+        # 1 get curso_fatec + 1 periodos + 1 historico agregado = 3 queries fixas
+        assert len(ctx.captured_queries) <= 3, (
+            f"N+1 detectado: {len(ctx.captured_queries)} queries para 4 semestres"
+        )
+
 @pytest.mark.django_db
 class TestSimularAprovacaoHierarquica:
     def setup_method(self):

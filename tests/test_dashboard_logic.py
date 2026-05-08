@@ -61,7 +61,23 @@ class TestDashboardLogic:
         setup_data
         url = reverse('dashboard')
         response = client.get(url)
-        
+
         assert 'top_cursos' in response.context
         assert len(response.context['top_cursos']) > 0
         assert response.context['top_cursos'][0].demanda == 3.0 # ADS da Fatec Alpha
+
+    def test_periodo_notas_consistente_com_periodo_demanda(self, client):
+        """periodo_notas deve usar o mesmo semestre de referência que top_cursos/top_fatecs."""
+        f = Fatec.objects.create(nome="Fatec Beta", codigo_unidade="099")
+        c = Curso.objects.create(nome="GTI")
+        cf = CursoFatec.objects.create(fatec=f, curso=c, periodo="Noite", codigo_curso="999")
+
+        # Demanda mais recente: 2026/1
+        Demanda.objects.create(curso_fatec=cf, ano=2026, semestre=1, vagas=40, inscritos=120, demanda=3.0)
+        # NotaCorte mais recente: 2025/1 (período mais antigo — simula dessincronização)
+        NotaCorte.objects.create(curso_fatec=cf, ano=2025, semestre=1, posicao=1, nota=70.0, situacao="Classificado")
+
+        response = client.get(reverse('dashboard'))
+        assert response.status_code == 200
+        # periodo_notas deve bater com o período de Demanda, não com o de NotaCorte
+        assert response.context['periodo_notas'] == "2026/1"

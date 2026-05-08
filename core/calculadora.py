@@ -1,3 +1,5 @@
+from django.db.models import Min
+
 from core.models import CursoFatec, NotaCorte
 
 
@@ -135,23 +137,34 @@ def simular_aprovacao_especifica(nome_fatec, nome_curso, periodo, nota_candidato
     except CursoFatec.MultipleObjectsReturned:
         return {"erro": "Mais de um curso encontrado com esses dados. Seja mais específico."}
 
-    periodos = (NotaCorte.objects.filter(curso_fatec=curso_fatec)
-                .values("ano", "semestre").distinct().order_by("-ano", "-semestre"))
+    notas_por_periodo = (
+        NotaCorte.objects
+        .filter(curso_fatec=curso_fatec)
+        .values("ano", "semestre", "situacao")
+        .annotate(nota_minima=Min("nota"))
+        .order_by("-ano", "-semestre")
+    )
 
-    if not periodos.exists():
+    if not notas_por_periodo.exists():
         return {"erro": "Sem dados históricos para este curso."}
 
-    historico_cortes = []
-    for p in periodos:
-        ano, sem = p["ano"], p["semestre"]
-        classificados = NotaCorte.objects.filter(curso_fatec=curso_fatec, ano=ano, semestre=sem, situacao="Classificado").order_by("nota")
-        suplentes = NotaCorte.objects.filter(curso_fatec=curso_fatec, ano=ano, semestre=sem, situacao="Suplente").order_by("nota")
-        
-        historico_cortes.append({
+    agregado: dict[tuple, dict] = {}
+    for row in notas_por_periodo:
+        chave = (row["ano"], row["semestre"])
+        agregado.setdefault(chave, {})
+        if row["situacao"] == "Classificado":
+            agregado[chave]["nota_corte"] = row["nota_minima"]
+        elif row["situacao"] == "Suplente":
+            agregado[chave]["nota_suplente"] = row["nota_minima"]
+
+    historico_cortes = [
+        {
             "periodo": f"{ano}/{sem}",
-            "nota_corte": round(classificados.first().nota, 2) if classificados.exists() else None,
-            "nota_suplente": round(suplentes.first().nota, 2) if suplentes.exists() else None,
-        })
+            "nota_corte": round(vals.get("nota_corte"), 2) if vals.get("nota_corte") is not None else None,
+            "nota_suplente": round(vals.get("nota_suplente"), 2) if vals.get("nota_suplente") is not None else None,
+        }
+        for (ano, sem), vals in agregado.items()
+    ]
 
     recente = historico_cortes[0]
     nota_corte_oficial = recente["nota_corte"] or 0

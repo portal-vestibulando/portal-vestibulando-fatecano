@@ -139,13 +139,12 @@ def dashboard(request):
     demanda_por_ano = list(qs_demanda.stats_por_ano())
     ultimo_periodo = qs_demanda.stats_ultimo_semestre()
 
-    ultima_nota = NotaCorte.objects.order_by('-ano', '-semestre').first()
     notas_comparacao = []
     periodo_notas = None
-    if ultima_nota:
-        periodo_notas = f"{ultima_nota.ano}/{ultima_nota.semestre}"
+    if ultima_demanda:
+        periodo_notas = f"{ultima_demanda.ano}/{ultima_demanda.semestre}"
         notas_comparacao = list(NotaCorte.objects.comparacao_atual(
-            ultima_nota.ano, ultima_nota.semestre, selected_fatec
+            ultima_demanda.ano, ultima_demanda.semestre, selected_fatec
         ))
 
     context = {
