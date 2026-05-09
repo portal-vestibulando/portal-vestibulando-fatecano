@@ -14,7 +14,7 @@ COPY . .
 
 # Coleta os estáticos para o WhiteNoise servir (usando produção para gerar manifesto)
 ENV DJANGO_SETTINGS_MODULE=config.settings.production
-RUN python manage.py collectstatic --noinput
+RUN SECRET_KEY=build-only-key python manage.py collectstatic --noinput
 
 EXPOSE 8000
 
