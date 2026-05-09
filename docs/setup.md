@@ -143,7 +143,7 @@ docker compose down
 
 | Variável | Descrição | Exemplo |
 |---|---|---|
-| `SECRET_KEY` | Chave secreta do Django | `django-insecure-xxx...` |
+| `SECRET_KEY` | Chave secreta do Django (obrigatória) | `python -c "import secrets; print(secrets.token_hex(50))"` |
 | `DEBUG` | Modo de depuração | `True` ou `False` |
 | `ALLOWED_HOSTS` | Hosts permitidos | `localhost,127.0.0.1` |
 
@@ -161,7 +161,11 @@ Após iniciar o servidor, a raiz (`/`) redireciona para a página de início:
 | http://localhost:8000/calculadora/ | Calculadora de probabilidade de aprovação. |
 | http://localhost:8000/dicas/ | Dicas para o vestibulando. |
 | http://localhost:8000/sobre/ | Sobre o projeto. |
-| http://localhost:8000/admin | Painel de Admin do Django para gerenciar registros do banco de dados. |
+| http://localhost:8000/admin | Painel de Admin do Django — **disponível apenas com `DEBUG=True` (desenvolvimento).** |
+
+> [!WARNING]
+> O painel `/admin` é desabilitado automaticamente em produção (`DEBUG=False`).
+> Acesse-o apenas no ambiente de desenvolvimento local.
 
 ### Configurando o Acesso ao Admin
 Para acessar o painel admin (`/admin`), você precisa criar um usuário mestre (superuser):
