@@ -268,6 +268,31 @@ class TestApiPeriodosPorCurso:
 
 
 # ---------------------------------------------------------------------------
+# admin
+# ---------------------------------------------------------------------------
+
+class TestAdminSeguranca:
+    def _reload_urls(self):
+        import importlib
+        import config.urls
+        from django.urls import clear_url_caches
+        importlib.reload(config.urls)
+        clear_url_caches()
+
+    def test_admin_inacessivel_em_producao(self, client, settings):
+        settings.DEBUG = False
+        self._reload_urls()
+        resp = client.get("/admin/", follow=False)
+        assert resp.status_code == 404
+
+    def test_admin_acessivel_em_desenvolvimento(self, client, settings):
+        settings.DEBUG = True
+        self._reload_urls()
+        resp = client.get("/admin/", follow=False)
+        assert resp.status_code in (200, 302)
+
+
+# ---------------------------------------------------------------------------
 # api_calculadora
 # ---------------------------------------------------------------------------
 
