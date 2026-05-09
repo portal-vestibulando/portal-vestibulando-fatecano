@@ -268,6 +268,35 @@ class TestApiPeriodosPorCurso:
 
 
 # ---------------------------------------------------------------------------
+# rate limiting
+# ---------------------------------------------------------------------------
+
+@pytest.mark.django_db
+class TestRateLimit:
+    def test_api_calculadora_bloqueia_apos_limite(self, client):
+        url = reverse("api_calculadora")
+        payload = json.dumps({"fatec": "x", "curso": "y", "turno": "z", "nota": 70})
+        for _ in range(30):
+            client.post(url, data=payload, content_type="application/json")
+        resp = client.post(url, data=payload, content_type="application/json")
+        assert resp.status_code == 403
+
+    def test_api_cursos_bloqueia_apos_limite(self, client):
+        url = reverse("api_cursos_por_fatec")
+        for _ in range(60):
+            client.get(url, {"fatec_id": 1})
+        resp = client.get(url, {"fatec_id": 1})
+        assert resp.status_code == 403
+
+    def test_api_periodos_bloqueia_apos_limite(self, client):
+        url = reverse("api_periodos_por_curso")
+        for _ in range(60):
+            client.get(url, {"fatec_id": 1, "curso_id": 1})
+        resp = client.get(url, {"fatec_id": 1, "curso_id": 1})
+        assert resp.status_code == 403
+
+
+# ---------------------------------------------------------------------------
 # admin
 # ---------------------------------------------------------------------------
 

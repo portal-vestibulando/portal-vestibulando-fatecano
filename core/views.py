@@ -4,6 +4,7 @@ from django.http import JsonResponse
 from django.shortcuts import render
 from django.views.decorators.csrf import ensure_csrf_cookie
 from django.views.decorators.http import require_POST
+from django_ratelimit.decorators import ratelimit
 
 from .calculadora import simular_aprovacao
 from .models import Fatec, CursoFatec, Demanda, NotaCorte
@@ -26,6 +27,7 @@ def calculadora(request):
     return render(request, 'core/calculadora.html', {'fatecs': fatecs})
 
 
+@ratelimit(key="ip", rate="60/m", block=True)
 def api_cursos_por_fatec(request):
     fatec_id = request.GET.get('fatec_id')
     if not fatec_id:
@@ -42,6 +44,7 @@ def api_cursos_por_fatec(request):
     return JsonResponse({'cursos': list(cursos)})
 
 
+@ratelimit(key="ip", rate="60/m", block=True)
 def api_periodos_por_curso(request):
     fatec_id = request.GET.get('fatec_id')
     curso_id = request.GET.get('curso_id')
@@ -58,6 +61,7 @@ def api_periodos_por_curso(request):
     return JsonResponse({'periodos': list(periodos)})
 
 
+@ratelimit(key="ip", rate="30/m", block=True)
 @require_POST
 def api_calculadora(request):
     try:
