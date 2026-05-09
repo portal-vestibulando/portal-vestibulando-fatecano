@@ -56,12 +56,12 @@ jobs:
             docker pull "$IMAGE:latest"
             docker stop portal 2>/dev/null || true
             docker rm portal 2>/dev/null || true
+            { echo "DJANGO_SETTINGS_MODULE=config.settings.production"; echo "SECRET_KEY=$SECRET_KEY"; echo "ALLOWED_HOSTS=$ALLOWED_HOSTS"; echo "DEBUG=false"; } > /tmp/portal.env
+            chmod 600 /tmp/portal.env
             docker run -d \
               --name portal \
               --restart unless-stopped \
               -p 8000:8000 \
-              -e DJANGO_SETTINGS_MODULE=config.settings.production \
-              -e SECRET_KEY="$SECRET_KEY" \
-              -e ALLOWED_HOSTS="$ALLOWED_HOSTS" \
-              -e DEBUG=false \
+              --env-file /tmp/portal.env \
               "$IMAGE:latest"
+            rm -f /tmp/portal.env
