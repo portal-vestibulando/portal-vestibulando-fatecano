@@ -1,6 +1,6 @@
 asgiref==3.11.1
 Django==5.2.14
-gunicorn==25.3.0
+gunicorn==26.0.0
 packaging==26.2
 django-ratelimit==4.1.0
 pdfplumber==0.11.9
