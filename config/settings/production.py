@@ -22,6 +22,7 @@ CSRF_TRUSTED_ORIGINS = [
 
 MIDDLEWARE.insert(0, "django.middleware.gzip.GZipMiddleware")
 MIDDLEWARE.insert(1, "whitenoise.middleware.WhiteNoiseMiddleware")
+MIDDLEWARE.append("core.middleware.SecurityHeadersMiddleware")
 
 STORAGES = {
     "default": {
