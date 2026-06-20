@@ -3,7 +3,7 @@ Django==5.2.14
 gunicorn==26.0.0
 packaging==26.2
 django-ratelimit==4.1.0
-pdfplumber==0.11.9
+pdfplumber==0.11.10
 python-decouple==3.8
 sqlparse==0.5.5
 typing_extensions==4.15.0
